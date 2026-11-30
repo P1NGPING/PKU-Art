@@ -267,3 +267,67 @@ test('timestamp discontinuities preserve a continuous MP4 timeline', { skip: !ha
     mp4.dispose();
     verifyMp4(Buffer.concat(output.chunks), 'discontinuity.mp4');
 });
+
+test('directory player streams encrypted HLS over a transferred stream', { skip: !hasFfmpeg }, async (t) => {
+    const { serveDirectoryDownload } = await import('../src/recording-directory.js');
+    const output = memoryOutput();
+    installPicker(t, output);
+    const parent = {};
+    window.parent = parent;
+    let handleRequest;
+    window.addEventListener = (name, fn) => { if (name === 'message') handleRequest = fn; };
+    mockPlaylist(t, { encrypted: true });
+    const recording = { isHls: true, downloadUrl: 'https://example.test/master.m3u8', fileName: '回放.mp4' };
+    serveDirectoryDownload(() => recording);
+    const { port1, port2 } = new MessageChannel();
+    t.after(() => { port1.close(); port2.close(); });
+    const next = () => new Promise((resolve) => port1.once('message', resolve));
+    const info = next();
+    handleRequest({ origin: 'https://course.pku.edu.cn', source: parent, data: 'pku-art:recording-info:v2', ports: [port2] });
+    assert.deepEqual(await info, { fileName: recording.fileName });
+    const { writable, readable } = new TransformStream();
+    const saving = readable.pipeTo(new WritableStream({
+        write: (chunk) => output.write(chunk),
+        close: () => output.close(),
+    }));
+    const finished = new Promise((resolve, reject) => port1.on('message', (message) => {
+        if (message.error) reject(new Error(message.error));
+        if (message.done) resolve();
+    }));
+    port1.postMessage({ action: 'pause' });
+    port1.postMessage({ stream: writable }, [writable]);
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.equal(output.chunks.length, 0);
+    port1.postMessage({ action: 'resume' });
+    await Promise.all([saving, finished]);
+    assert.equal(output.closed, true);
+    verifyMp4(Buffer.concat(output.chunks), 'directory.mp4');
+});
+
+test('cancelling a paused HLS download releases waiters and aborts its partial output', { skip: !hasFfmpeg }, async (t) => {
+    const { DownloadControl } = await import('../src/download-control.js');
+    const control = new DownloadControl();
+    mockPlaylist(t);
+    const output = memoryOutput();
+    let markPaused;
+    const paused = new Promise(resolve => { markPaused = resolve; });
+    const transfer = downloadHlsVideo({
+        playlistUrl: 'https://example.test/playlist.m3u8',
+        fileName: '取消.mp4',
+        signal: control.signal,
+        output,
+        waitWhilePaused: () => control.wait(),
+        onProgress({ completedSegments }) {
+            if (completedSegments === 1) {
+                control.setPaused(true);
+                markPaused();
+            }
+        },
+    });
+    await paused;
+    assert.ok(output.chunks.length);
+    control.cancel();
+    await assert.rejects(transfer, { name: 'AbortError' });
+    assert.equal(output.aborted, true);
+    assert.equal(output.closed, false);
+});

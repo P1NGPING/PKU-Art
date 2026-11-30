@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PKU-Art
 // @namespace    arthals/pku-art
-// @version      2.6.27.1
+// @version      2.6.28
 // @author       Arthals
 // @description  给你一个足够好看的北大网站。
 // @license      GPL-3.0 license
@@ -16,15 +16,19 @@
 // @grant        GM_getValue
 // @grant        GM_setClipboard
 // @grant        GM_setValue
+// @grant        GM_xmlhttpRequest
 // @inject-into  page
 // @run-at       document-start
 // @author-blog  https://arthals.ink
-// @date         2026/11/12
+// @date         2026/11/30
 // ==/UserScript==
 
 (function () {
   'use strict';
 
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
   const mainStyles = ":root,:root.pku-art-light{--red-1: #ffece8;--red-2: #fdcdc5;--red-3: #fbaca3;--red-4: #f98981;--red-5: #f76560;--red-6: #f53f3f;--red-7: #cb272d;--red-8: #a1151e;--red-9: #770813;--red-10: #4d000a;--orangered-1: #fff3e8;--orangered-2: #fdddc3;--orangered-3: #fcc59f;--orangered-4: #faac7b;--orangered-5: #f99057;--orangered-6: #f77234;--orangered-7: #cc5120;--orangered-8: #a23511;--orangered-9: #771f06;--orangered-10: #4d0e00;--orange-1: #fff7e8;--orange-2: #ffe4ba;--orange-3: #ffcf8b;--orange-4: #ffb65d;--orange-5: #ff9a2e;--orange-6: #ff7d00;--orange-7: #d25f00;--orange-8: #a64500;--orange-9: #792e00;--orange-10: #4d1b00;--gold-1: #fffce8;--gold-2: #fdf4bf;--gold-3: #fce996;--gold-4: #fadc6d;--gold-5: #f9cc45;--gold-6: #f7ba1e;--gold-7: #cc9213;--gold-8: #a26d0a;--gold-9: #774b04;--gold-10: #4d2d00;--yellow-1: #feffe8;--yellow-2: #fefebe;--yellow-3: #fdfa94;--yellow-4: #fcf26b;--yellow-5: #fbe842;--yellow-6: #fadc19;--yellow-7: #cfaf0f;--yellow-8: #a38408;--yellow-9: #785d03;--yellow-10: #4d3800;--lime-1: #fcffe8;--lime-2: #edf8bb;--lime-3: #dcf190;--lime-4: #c9e968;--lime-5: #b5e241;--lime-6: #9fdb1d;--lime-7: #7eb712;--lime-8: #5f940a;--lime-9: #437004;--lime-10: #2a4d00;--green-1: #e8ffea;--green-2: #aff0b5;--green-3: #7be188;--green-4: #4cd263;--green-5: #23c343;--green-6: #00b42a;--green-7: #009a29;--green-8: #008026;--green-9: #006622;--green-10: #004d1c;--cyan-1: #e8fffb;--cyan-2: #b7f4ec;--cyan-3: #89e9e0;--cyan-4: #5edfd6;--cyan-5: #37d4cf;--cyan-6: #14c9c9;--cyan-7: #0da5aa;--cyan-8: #07828b;--cyan-9: #03616c;--cyan-10: #00424d;--blue-1: #e8f7ff;--blue-2: #c3e7fe;--blue-3: #9fd4fd;--blue-4: #7bc0fc;--blue-5: #57a9fb;--blue-6: #3491fa;--blue-7: #206ccf;--blue-8: #114ba3;--blue-9: #063078;--blue-10: #001a4d;--arcoblue-1: #e8f3ff;--arcoblue-2: #bedaff;--arcoblue-3: #94bfff;--arcoblue-4: #6aa1ff;--arcoblue-5: #4080ff;--arcoblue-6: #165dff;--arcoblue-7: #0e42d2;--arcoblue-8: #072ca6;--arcoblue-9: #031a79;--arcoblue-10: #000d4d;--purple-1: #f5e8ff;--purple-2: #ddbef6;--purple-3: #c396ed;--purple-4: #a871e3;--purple-5: #8d4eda;--purple-6: #722ed1;--purple-7: #551db0;--purple-8: #3c108f;--purple-9: #27066e;--purple-10: #16004d;--pinkpurple-1: #ffe8fb;--pinkpurple-2: #f7baef;--pinkpurple-3: #f08ee6;--pinkpurple-4: #e865df;--pinkpurple-5: #e13edb;--pinkpurple-6: #d91ad9;--pinkpurple-7: #b010b6;--pinkpurple-8: #8a0993;--pinkpurple-9: #650370;--pinkpurple-10: #42004d;--magenta-1: #ffe8f1;--magenta-2: #fdc2db;--magenta-3: #fb9dc7;--magenta-4: #f979b7;--magenta-5: #f754a8;--magenta-6: #f5319d;--magenta-7: #cb1e83;--magenta-8: #a11069;--magenta-9: #77064f;--magenta-10: #4d0034;--gray-1: #f7f8fa;--gray-2: #f2f3f5;--gray-3: #e5e6eb;--gray-4: #c9cdd4;--gray-5: #a9aeb8;--gray-6: #86909c;--gray-7: #6b7785;--gray-8: #4e5969;--gray-9: #272e3b;--gray-10: #1d2129}:root.pku-art-dark{--red-1: #4d000a;--red-2: #770611;--red-3: #a1161f;--red-4: #cb2e34;--red-5: #f54e4e;--red-6: #f76965;--red-7: #f98d86;--red-8: #fbb0a7;--red-9: #fdd1ca;--red-10: #fff0ec;--orangered-1: #4d0e00;--orangered-2: #771e05;--orangered-3: #a23714;--orangered-4: #cc5729;--orangered-5: #f77e45;--orangered-6: #f9925a;--orangered-7: #faad7d;--orangered-8: #fcc6a1;--orangered-9: #fddec5;--orangered-10: #fff4eb;--orange-1: #4d1b00;--orange-2: #793004;--orange-3: #a64b0a;--orange-4: #d26913;--orange-5: #ff8d1f;--orange-6: #ff9626;--orange-7: #ffb357;--orange-8: #ffcd87;--orange-9: #ffe3b8;--orange-10: #fff7e8;--gold-1: #4d2d00;--gold-2: #774b04;--gold-3: #a26f0f;--gold-4: #cc961f;--gold-5: #f7c034;--gold-6: #f9cc44;--gold-7: #fadc6c;--gold-8: #fce995;--gold-9: #fdf4be;--gold-10: #fffce8;--yellow-1: #4d3800;--yellow-2: #785e07;--yellow-3: #a38614;--yellow-4: #cfb325;--yellow-5: #fae13c;--yellow-6: #fbe94b;--yellow-7: #fcf374;--yellow-8: #fdfa9d;--yellow-9: #fefec6;--yellow-10: #fefff0;--lime-1: #2a4d00;--lime-2: #447006;--lime-3: #629412;--lime-4: #84b723;--lime-5: #a8db39;--lime-6: #b8e24b;--lime-7: #cbe970;--lime-8: #def198;--lime-9: #eef8c2;--lime-10: #fdffee;--green-1: #004d1c;--green-2: #046625;--green-3: #0a802d;--green-4: #129a37;--green-5: #1db440;--green-6: #27c346;--green-7: #50d266;--green-8: #7ee18b;--green-9: #b2f0b7;--green-10: #ebffec;--cyan-1: #00424d;--cyan-2: #06616c;--cyan-3: #11838b;--cyan-4: #1fa6aa;--cyan-5: #30c9c9;--cyan-6: #3fd4cf;--cyan-7: #66dfd7;--cyan-8: #90e9e1;--cyan-9: #bef4ed;--cyan-10: #f0fffc;--blue-1: #001a4d;--blue-2: #052f78;--blue-3: #134ca3;--blue-4: #2971cf;--blue-5: #469afa;--blue-6: #5aaafb;--blue-7: #7dc1fc;--blue-8: #a1d5fd;--blue-9: #c6e8fe;--blue-10: #eaf8ff;--arcoblue-1: #000d4d;--arcoblue-2: #041b79;--arcoblue-3: #0e32a6;--arcoblue-4: #1d4dd2;--arcoblue-5: #306fff;--arcoblue-6: #3c7eff;--arcoblue-7: #689fff;--arcoblue-8: #93beff;--arcoblue-9: #bedaff;--arcoblue-10: #eaf4ff;--purple-1: #16004d;--purple-2: #27066e;--purple-3: #3e138f;--purple-4: #5a25b0;--purple-5: #7b3dd1;--purple-6: #8e51da;--purple-7: #a974e3;--purple-8: #c59aed;--purple-9: #dfc2f6;--purple-10: #f7edff;--pinkpurple-1: #42004d;--pinkpurple-2: #650370;--pinkpurple-3: #8a0d93;--pinkpurple-4: #b01bb6;--pinkpurple-5: #d92ed9;--pinkpurple-6: #e13ddb;--pinkpurple-7: #e866df;--pinkpurple-8: #f092e6;--pinkpurple-9: #f7c1f0;--pinkpurple-10: #fff2fd;--magenta-1: #4d0034;--magenta-2: #770850;--magenta-3: #a1176c;--magenta-4: #cb2b88;--magenta-5: #f545a6;--magenta-6: #f756a9;--magenta-7: #f97ab8;--magenta-8: #fb9ec8;--magenta-9: #fdc3db;--magenta-10: #ffe8f1;--gray-10: #f7f8fa;--gray-9: #f2f3f5;--gray-8: #e5e6eb;--gray-7: #c9cdd4;--gray-6: #a9aeb8;--gray-5: #86909c;--gray-4: #6b7785;--gray-3: #4e5969;--gray-2: #272e3b;--gray-1: #1d2129}:root{--c-pku: #9b0000;--i-alarm: url(https://cdn.arthals.ink/css/src/alarm-clock.svg);--i-idcard: url(https://cdn.arthals.ink/css/src/id-card-v.svg);--i-tip: url(https://cdn.arthals.ink/css/src/tip.svg);--i-comment: url(https://cdn.arthals.ink/css/src/comment.svg);--i-clover: url(https://cdn.arthals.ink/css/src/clover.svg);--i-sandclock: url(https://cdn.arthals.ink/css/src/sandclock.svg);--i-calendar: url(https://cdn.arthals.ink/css/src/calendar.svg);--i-calendar-tab: url(https://cdn.arthals.ink/css/src/calendar-tab.svg);--i-verified: url(https://cdn.arthals.ink/css/src/verified.svg)}:root,:root.pku-art-light{--c-title: #212121;--c-text: #666;--c-border: #d0d7de;--c-background: #f6f8fa;--c-input-bg: #f6f8fa;--c-card: #fff;--c-hover: rgba(230, 230, 230, .5);--c-focus: #fff;--c-box-shadow: rgba(0, 0, 0, .1) 0px 10px 50px;--c-accent: #9b0000;--c-navbar: #fff;--c-sidebar: #fff;--c-subtitle: #82a3ac;--c-label: #f6f8fa;--c-link: #fcc59f;--c-primary: #165dff;--c-primary-light: #e8f3ff;--c-secondary: #89a2ac;--c-button: #f7f8fa;--c-card-hover: #66ecf331;--c-scrollbar: #c1c1c1;--c-tip: #e5e7eb;--c-title-icon: #333;--c-button-hover: #ffece8;--i-logo: url(https://cdn.arthals.ink/css/src/PKU_Logo.svg);--i-remind: url(https://cdn.arthals.ink/css/src/remind.svg);--i-exit: url(https://cdn.arthals.ink/css/src/exit.svg);--i-watch: url(https://cdn.arthals.ink/css/src/stopwatch-start.svg);--i-file: url(https://cdn.arthals.ink/css/src/file.svg);--i-folder: url(https://cdn.arthals.ink/css/src/folder.svg);--i-link: url(https://cdn.arthals.ink/css/src/link.svg);--i-setting: url(https://cdn.arthals.ink/css/src/setting.svg);--i-check: url(https://cdn.arthals.ink/css/src/check.svg);--i-check-simple: url(https://cdn.arthals.ink/css/src/check-simple.svg);--i-download: url(https://cdn.arthals.ink/css/src/download.svg);--i-warning: url(https://cdn.arthals.ink/css/src/warning.svg);--i-student: url(https://cdn.arthals.ink/css/src/student.svg);--i-refresh: url(https://cdn.arthals.ink/css/src/refresh.svg);--i-search: url(https://cdn.arthals.ink/css/src/search.svg);--i-arrow: url(https://cdn.arthals.ink/css/src/arrow.svg);--i-calendar-day: url(https://cdn.arthals.ink/css/src/calendar-day.svg);--i-calendar-week: url(https://cdn.arthals.ink/css/src/calendar-week.svg);--i-calendar-month: url(https://cdn.arthals.ink/css/src/calendar-month.svg);--i-add: url(https://cdn.arthals.ink/css/src/add.svg);--i-resize: url(https://cdn.arthals.ink/css/src/resize.svg)}:root.pku-art-dark{--c-title: #e2e2e2;--c-text: #bababa;--c-border: #30363d;--c-background: #020409;--c-input-bg: #020409;--c-hover: rgba(29, 33, 41, .5);--c-card: #0e1017;--c-focus: #010409;--c-box-shadow: none;--c-accent: #e44c47;--c-navbar: #171a22;--c-sidebar: #0e1017;--c-subtitle: #86909c;--c-label: #22252d;--c-link: #f9925a;--c-primary: #7dc1fc;--c-primary-light: #262947;--c-secondary: #00879d;--c-button: #22262d;--c-card-hover: rgba(23, 231, 242, .23);--c-scrollbar: #6b6b6b;--c-tip: #22262d;--c-title-icon: #e2e2e2;--c-button-hover: #54121c;--i-logo: url(https://cdn.arthals.ink/css/src/PKU_Logo_Dark.svg);--i-remind: url(https://cdn.arthals.ink/css/src/remind_dark.svg);--i-exit: url(https://cdn.arthals.ink/css/src/exit_dark.svg);--i-watch: url(https://cdn.arthals.ink/css/src/stopwatch-start_dark.svg);--i-file: url(https://cdn.arthals.ink/css/src/file_dark.svg);--i-folder: url(https://cdn.arthals.ink/css/src/folder_dark.svg);--i-link: url(https://cdn.arthals.ink/css/src/link_dark.svg);--i-setting: url(https://cdn.arthals.ink/css/src/setting_dark.svg);--i-check: url(https://cdn.arthals.ink/css/src/check_dark.svg);--i-check-simple: url(https://cdn.arthals.ink/css/src/check-simple_dark.svg);--i-download: url(https://cdn.arthals.ink/css/src/download_dark.svg);--i-warning: url(https://cdn.arthals.ink/css/src/warning_dark.svg);--i-student: url(https://cdn.arthals.ink/css/src/student_dark.svg);--i-refresh: url(https://cdn.arthals.ink/css/src/refresh_dark.svg);--i-search: url(https://cdn.arthals.ink/css/src/search_dark.svg);--i-arrow: url(https://cdn.arthals.ink/css/src/arrow_dark.svg);--i-calendar-day: url(https://cdn.arthals.ink/css/src/calendar-day_dark.svg);--i-calendar-week: url(https://cdn.arthals.ink/css/src/calendar-week_dark.svg);--i-calendar-month: url(https://cdn.arthals.ink/css/src/calendar-month_dark.svg);--i-add: url(https://cdn.arthals.ink/css/src/add_dark.svg);--i-resize: url(https://cdn.arthals.ink/css/src/resize_dark.svg)}body,html{background:var(--c-background)!important}*{outline:none!important}@keyframes fadeInUpTransition{0%{opacity:0;-webkit-transform:translateY(100px);transform:translateY(100px)}to{opacity:1;-webkit-transform:none;transform:none}}@keyframes fadeInUpStablePixel{0%{opacity:0;-webkit-transform:translateY(200px);transform:translateY(200px)}to{opacity:1;-webkit-transform:none;transform:none}}@keyframes fadeInUpStablePixelForContentBox{0%{margin-left:min(25%,300px);opacity:0;-webkit-transform:translateY(200px);transform:translateY(200px)}to{margin-left:min(25%,300px);opacity:1;-webkit-transform:none;transform:none}}@keyframes fadeInLeftStablePixel{0%{color:#fff;transform:translate(-72px);-webkit-transform:translateX(-72px)}to{opacity:1;-webkit-transform:none;transform:none}}@keyframes tracking-in-expand{0%{letter-spacing:-.5em;opacity:0}40%{opacity:.6}to{opacity:1}}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background-color:transparent}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background-color:var(--c-scrollbar);border-radius:9999px}.pku-art-theme-toggle-bar{display:flex;align-items:center;justify-content:center}.pku-art-theme-toggle{width:32px;height:32px;padding:0;margin:0;border:none;border-radius:8px;background-color:transparent;cursor:pointer;line-height:0;-webkit-appearance:none;-moz-appearance:none;appearance:none;transition:background-color .2s ease,box-shadow .2s ease,color .2s ease;position:relative;touch-action:manipulation;display:flex;align-items:center;justify-content:center;color:var(--c-title-icon)}.pku-art-theme-toggle:hover,.pku-art-theme-toggle:focus-visible{background-color:var(--c-hover)}.pku-art-theme-toggle svg{width:28px;height:28px;display:block}.pku-art-theme-toggle[data-mode=light]:hover{color:#fdb022}.pku-art-theme-toggle[data-mode=dark]:hover{color:#7dc1fc}.pku-art-theme-toggle[data-mode=auto]:hover{color:var(--gray-5)}";
   const arcoPaletteStyles = ":root,:root.pku-art-light{--red-1: #ffece8;--red-2: #fdcdc5;--red-3: #fbaca3;--red-4: #f98981;--red-5: #f76560;--red-6: #f53f3f;--red-7: #cb272d;--red-8: #a1151e;--red-9: #770813;--red-10: #4d000a;--orangered-1: #fff3e8;--orangered-2: #fdddc3;--orangered-3: #fcc59f;--orangered-4: #faac7b;--orangered-5: #f99057;--orangered-6: #f77234;--orangered-7: #cc5120;--orangered-8: #a23511;--orangered-9: #771f06;--orangered-10: #4d0e00;--orange-1: #fff7e8;--orange-2: #ffe4ba;--orange-3: #ffcf8b;--orange-4: #ffb65d;--orange-5: #ff9a2e;--orange-6: #ff7d00;--orange-7: #d25f00;--orange-8: #a64500;--orange-9: #792e00;--orange-10: #4d1b00;--gold-1: #fffce8;--gold-2: #fdf4bf;--gold-3: #fce996;--gold-4: #fadc6d;--gold-5: #f9cc45;--gold-6: #f7ba1e;--gold-7: #cc9213;--gold-8: #a26d0a;--gold-9: #774b04;--gold-10: #4d2d00;--yellow-1: #feffe8;--yellow-2: #fefebe;--yellow-3: #fdfa94;--yellow-4: #fcf26b;--yellow-5: #fbe842;--yellow-6: #fadc19;--yellow-7: #cfaf0f;--yellow-8: #a38408;--yellow-9: #785d03;--yellow-10: #4d3800;--lime-1: #fcffe8;--lime-2: #edf8bb;--lime-3: #dcf190;--lime-4: #c9e968;--lime-5: #b5e241;--lime-6: #9fdb1d;--lime-7: #7eb712;--lime-8: #5f940a;--lime-9: #437004;--lime-10: #2a4d00;--green-1: #e8ffea;--green-2: #aff0b5;--green-3: #7be188;--green-4: #4cd263;--green-5: #23c343;--green-6: #00b42a;--green-7: #009a29;--green-8: #008026;--green-9: #006622;--green-10: #004d1c;--cyan-1: #e8fffb;--cyan-2: #b7f4ec;--cyan-3: #89e9e0;--cyan-4: #5edfd6;--cyan-5: #37d4cf;--cyan-6: #14c9c9;--cyan-7: #0da5aa;--cyan-8: #07828b;--cyan-9: #03616c;--cyan-10: #00424d;--blue-1: #e8f7ff;--blue-2: #c3e7fe;--blue-3: #9fd4fd;--blue-4: #7bc0fc;--blue-5: #57a9fb;--blue-6: #3491fa;--blue-7: #206ccf;--blue-8: #114ba3;--blue-9: #063078;--blue-10: #001a4d;--arcoblue-1: #e8f3ff;--arcoblue-2: #bedaff;--arcoblue-3: #94bfff;--arcoblue-4: #6aa1ff;--arcoblue-5: #4080ff;--arcoblue-6: #165dff;--arcoblue-7: #0e42d2;--arcoblue-8: #072ca6;--arcoblue-9: #031a79;--arcoblue-10: #000d4d;--purple-1: #f5e8ff;--purple-2: #ddbef6;--purple-3: #c396ed;--purple-4: #a871e3;--purple-5: #8d4eda;--purple-6: #722ed1;--purple-7: #551db0;--purple-8: #3c108f;--purple-9: #27066e;--purple-10: #16004d;--pinkpurple-1: #ffe8fb;--pinkpurple-2: #f7baef;--pinkpurple-3: #f08ee6;--pinkpurple-4: #e865df;--pinkpurple-5: #e13edb;--pinkpurple-6: #d91ad9;--pinkpurple-7: #b010b6;--pinkpurple-8: #8a0993;--pinkpurple-9: #650370;--pinkpurple-10: #42004d;--magenta-1: #ffe8f1;--magenta-2: #fdc2db;--magenta-3: #fb9dc7;--magenta-4: #f979b7;--magenta-5: #f754a8;--magenta-6: #f5319d;--magenta-7: #cb1e83;--magenta-8: #a11069;--magenta-9: #77064f;--magenta-10: #4d0034;--gray-1: #f7f8fa;--gray-2: #f2f3f5;--gray-3: #e5e6eb;--gray-4: #c9cdd4;--gray-5: #a9aeb8;--gray-6: #86909c;--gray-7: #6b7785;--gray-8: #4e5969;--gray-9: #272e3b;--gray-10: #1d2129}:root.pku-art-dark{--red-1: #4d000a;--red-2: #770611;--red-3: #a1161f;--red-4: #cb2e34;--red-5: #f54e4e;--red-6: #f76965;--red-7: #f98d86;--red-8: #fbb0a7;--red-9: #fdd1ca;--red-10: #fff0ec;--orangered-1: #4d0e00;--orangered-2: #771e05;--orangered-3: #a23714;--orangered-4: #cc5729;--orangered-5: #f77e45;--orangered-6: #f9925a;--orangered-7: #faad7d;--orangered-8: #fcc6a1;--orangered-9: #fddec5;--orangered-10: #fff4eb;--orange-1: #4d1b00;--orange-2: #793004;--orange-3: #a64b0a;--orange-4: #d26913;--orange-5: #ff8d1f;--orange-6: #ff9626;--orange-7: #ffb357;--orange-8: #ffcd87;--orange-9: #ffe3b8;--orange-10: #fff7e8;--gold-1: #4d2d00;--gold-2: #774b04;--gold-3: #a26f0f;--gold-4: #cc961f;--gold-5: #f7c034;--gold-6: #f9cc44;--gold-7: #fadc6c;--gold-8: #fce995;--gold-9: #fdf4be;--gold-10: #fffce8;--yellow-1: #4d3800;--yellow-2: #785e07;--yellow-3: #a38614;--yellow-4: #cfb325;--yellow-5: #fae13c;--yellow-6: #fbe94b;--yellow-7: #fcf374;--yellow-8: #fdfa9d;--yellow-9: #fefec6;--yellow-10: #fefff0;--lime-1: #2a4d00;--lime-2: #447006;--lime-3: #629412;--lime-4: #84b723;--lime-5: #a8db39;--lime-6: #b8e24b;--lime-7: #cbe970;--lime-8: #def198;--lime-9: #eef8c2;--lime-10: #fdffee;--green-1: #004d1c;--green-2: #046625;--green-3: #0a802d;--green-4: #129a37;--green-5: #1db440;--green-6: #27c346;--green-7: #50d266;--green-8: #7ee18b;--green-9: #b2f0b7;--green-10: #ebffec;--cyan-1: #00424d;--cyan-2: #06616c;--cyan-3: #11838b;--cyan-4: #1fa6aa;--cyan-5: #30c9c9;--cyan-6: #3fd4cf;--cyan-7: #66dfd7;--cyan-8: #90e9e1;--cyan-9: #bef4ed;--cyan-10: #f0fffc;--blue-1: #001a4d;--blue-2: #052f78;--blue-3: #134ca3;--blue-4: #2971cf;--blue-5: #469afa;--blue-6: #5aaafb;--blue-7: #7dc1fc;--blue-8: #a1d5fd;--blue-9: #c6e8fe;--blue-10: #eaf8ff;--arcoblue-1: #000d4d;--arcoblue-2: #041b79;--arcoblue-3: #0e32a6;--arcoblue-4: #1d4dd2;--arcoblue-5: #306fff;--arcoblue-6: #3c7eff;--arcoblue-7: #689fff;--arcoblue-8: #93beff;--arcoblue-9: #bedaff;--arcoblue-10: #eaf4ff;--purple-1: #16004d;--purple-2: #27066e;--purple-3: #3e138f;--purple-4: #5a25b0;--purple-5: #7b3dd1;--purple-6: #8e51da;--purple-7: #a974e3;--purple-8: #c59aed;--purple-9: #dfc2f6;--purple-10: #f7edff;--pinkpurple-1: #42004d;--pinkpurple-2: #650370;--pinkpurple-3: #8a0d93;--pinkpurple-4: #b01bb6;--pinkpurple-5: #d92ed9;--pinkpurple-6: #e13ddb;--pinkpurple-7: #e866df;--pinkpurple-8: #f092e6;--pinkpurple-9: #f7c1f0;--pinkpurple-10: #fff2fd;--magenta-1: #4d0034;--magenta-2: #770850;--magenta-3: #a1176c;--magenta-4: #cb2b88;--magenta-5: #f545a6;--magenta-6: #f756a9;--magenta-7: #f97ab8;--magenta-8: #fb9ec8;--magenta-9: #fdc3db;--magenta-10: #ffe8f1;--gray-10: #f7f8fa;--gray-9: #f2f3f5;--gray-8: #e5e6eb;--gray-7: #c9cdd4;--gray-6: #a9aeb8;--gray-5: #86909c;--gray-4: #6b7785;--gray-3: #4e5969;--gray-2: #272e3b;--gray-1: #1d2129}";
   const iaaaOAuthPageStyles = '.top,.bottom{display:none}.main{display:flex;flex-direction:column;justify-content:center;background:transparent}.mid{background-image:none!important;display:flex;justify-content:center}.single_col_panel{margin-top:20vh;display:flex;height:max(fit-content,400px);width:300px!important;align-items:center;flex-direction:column;box-shadow:var(--c-box-shadow);background-color:var(--c-card);background-image:var(--i-logo);border:1px solid var(--c-border);background-size:50%;background-position:top center;background-position-y:25px;background-repeat:no-repeat;float:none;border-radius:10px;padding:90px 20px 20px;text-align:center}.row .row-title{border-bottom:1px solid var(--c-border)}.row .row-title a{color:var(--c-text)}.row .row-title .current{color:var(--c-accent)}input:nth-last-child(n+2){background-color:var(--c-input-bg);border:1px solid var(--c-border);color:var(--c-text)}input:nth-last-child(n+2):focus{background-color:transparent;border:2px solid var(--c-accent)}input[type=submit]{background-color:var(--c-accent)}#remember_text{margin-top:4px;color:var(--c-text)!important}#remember_text.pku-art-remember-toggle{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;gap:8px;cursor:pointer;-webkit-user-select:none;user-select:none;font-size:13px}#remember_text.pku-art-remember-toggle>i{position:absolute;width:0;height:0;overflow:hidden}#remember_text.pku-art-remember-toggle .pku-art-remember-icon{width:16px;height:16px;border-radius:3px;border:1px solid var(--c-border);background:var(--c-input-bg);display:inline-flex;align-items:center;justify-content:center;transition:border-color .08s ease,background-color .08s ease;flex-shrink:0}#remember_text.pku-art-remember-toggle .pku-art-remember-icon:after{content:"";width:10px;height:10px;mask-image:var(--i-check-simple);-webkit-mask-image:var(--i-check-simple);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:#fff;opacity:0;transition:opacity .08s ease}#remember_text.pku-art-remember-toggle.is-checked .pku-art-remember-icon{border-color:var(--c-accent);background:var(--c-accent)}#remember_text.pku-art-remember-toggle.is-checked .pku-art-remember-icon:after{opacity:1}.pku-art-remember-checkbox{position:absolute!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important}div:has(>input#user_name):before{content:"账号";display:block;height:25px;position:absolute;top:-30px;left:0;font:700 13pt arial,sans-serif;text-align:left;margin-left:5px;margin-bottom:3px;color:var(--c-title)}div:has(>input#password):before{content:"密码";display:block;position:absolute;top:-30px;left:0;font:700 13pt arial,sans-serif;text-align:left;margin-left:5px;margin-bottom:3px;color:var(--c-title)}div:has(>input#user_name),div:has(>input#password){position:relative;margin-top:35px;display:flex;align-items:center;justify-content:center}.fa.fa-times-circle{display:none}.pad-tip{color:var(--c-title);font-weight:400}input[type=password]::placeholder,input[type=text]::placeholder{color:transparent}input{border-radius:6px!important;height:40px!important;box-sizing:border-box}#msg{display:flex;justify-content:center;text-align:center;width:100%;color:var(--c-accent)}';
@@ -35,10 +39,10 @@
   const courseTeachingStaffListStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseClassinStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseBlankPageStyles = '#containerdiv{border:1px solid var(--c-border);background:var(--c-card);margin-bottom:2em;border-radius:5px;padding:20px 30px;color:var(--c-text)}#containerdiv *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px!important;line-height:1.6}#containerdiv *[style*=background-color],#containerdiv *[style*=text-decoration]{background-color:transparent!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#containerdiv *[style*="text-decoration-style: initial;"]:not([style*=background-color]){background:none!important}';
-  const courseVideolistStyles = ".container{margin-top:0;padding-top:0}.searchbar{display:none}#listContainer{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px;padding:5px 0}#listContainer_datatable{padding:0 10px;background:var(--c-card)}#listContainer_datatable .inventoryListHead *{color:var(--c-title);font-weight:700;padding-left:12px}#listContainer_datatable>.inventoryListHead *{border-bottom:1px solid var(--c-border)!important}#listContainer_databody{border-bottom:none}#listContainer_databody>tr{background:var(--c-card)}#listContainer_databody>tr:nth-child(2n){background:var(--gray-1)}#containerdiv{width:inherit}#listContainer_databody>tr>*:first-child{border-radius:5px 0 0 5px}#listContainer_databody>tr>*:last-child{border-radius:0 5px 5px 0;border-bottom:none!important}#listContainer_databody>tr:last-child>*{border-bottom:none!important}#listContainer_databody>tr>*{line-height:24px;margin-top:5px;border:none}#listContainer_databody>tr *{color:var(--c-text)}#listContainer_databody>tr .table-data-cell-value>a{color:var(--cyan-7);border-radius:3px;padding:0 1em}#listContainer_databody>tr .table-data-cell-value>a:hover{text-decoration:none;background:var(--cyan-2)}#listContainer>.rumble_top{display:none}#listContainer_nav_batch_bot{display:flex;justify-content:center;padding:10px 0 0}#listContainer_nav_batch_bot>.inventory_paging{margin:0;padding:0}#listContainer_navpaging_bot .jumpToLinkContainer,#listContainer_navpaging_bot .jumpToLinkContainer *{background:var(--c-primary-light);color:var(--c-primary);border:none;box-shadow:none}#listContainer_navpaging_bot .jumpToLinkContainer{border-radius:5px;padding:5px 8px;display:inline-flex;justify-content:center}#listContainer_navpaging_bot>a{background-color:transparent;border:none;box-shadow:none}#listContainer_pagingcontrols{display:flex;justify-content:center;width:100%;margin-bottom:5px}#listContainer_pagingcontrols #listContainer_itemcount>span{border:none;padding:0;margin:0;color:var(--c-text)}#listContainer_pagingcontrols #listContainer_itemcount>span>strong{color:var(--c-title);display:inline;padding:0 5px}#listContainer_pagingcontrols #listContainer_itemcount>span>strong:last-child{padding-right:0}";
+  const courseVideolistStyles = '.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:not(:disabled):hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv:has(>.pku-art-download-all-btn){display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}.pku-art-batch-download-btn:disabled{opacity:.55;cursor:default}.container{margin-top:0;padding-top:0}.searchbar{display:none}#listContainer{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px;padding:5px 0}#listContainer_datatable{padding:0 10px;background:var(--c-card)}#listContainer_datatable .inventoryListHead th{color:var(--c-title);font-weight:700;padding-left:12px}#listContainer_datatable>.inventoryListHead th{border-bottom:1px solid var(--c-border)!important}#listContainer_databody{border-bottom:none}#listContainer_databody>tr{background:var(--c-card)}#listContainer_databody>tr:nth-child(2n){background:var(--gray-1)}#containerdiv{width:inherit}#listContainer_databody>tr>*:first-child{border-radius:5px 0 0 5px}#listContainer_databody>tr>*:last-child{border-radius:0 5px 5px 0;border-bottom:none!important}#listContainer_databody>tr:last-child>*{border-bottom:none!important}#listContainer_databody>tr>*{line-height:24px;margin-top:5px;border:none}#listContainer_databody>tr *{color:var(--c-text)}#listContainer_databody .pku-recording-download{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:transparent;border:0;box-shadow:none;font:inherit;line-height:inherit;cursor:pointer;margin:0}#listContainer_databody>tr .table-data-cell-value>a,#listContainer_databody .pku-recording-download{color:var(--cyan-7);border-radius:3px;padding:0 1em}#listContainer_databody>tr .table-data-cell-value>a:hover,#listContainer_databody .pku-recording-download:not(:disabled):hover{text-decoration:none;background:var(--cyan-2)}#listContainer>.rumble_top{display:none}#listContainer_nav_batch_bot{display:flex;justify-content:center;padding:10px 0 0}#listContainer_nav_batch_bot>.inventory_paging{margin:0;padding:0}#listContainer_navpaging_bot .jumpToLinkContainer,#listContainer_navpaging_bot .jumpToLinkContainer *{background:var(--c-primary-light);color:var(--c-primary);border:none;box-shadow:none}#listContainer_navpaging_bot .jumpToLinkContainer{border-radius:5px;padding:5px 8px;display:inline-flex;justify-content:center}#listContainer_navpaging_bot>a{background-color:transparent;border:none;box-shadow:none}#listContainer_pagingcontrols{display:flex;justify-content:center;width:100%;margin-bottom:5px}#listContainer_pagingcontrols #listContainer_itemcount>span{border:none;padding:0;margin:0;color:var(--c-text)}#listContainer_pagingcontrols #listContainer_itemcount>span>strong{color:var(--c-title);display:inline;padding:0 5px}#listContainer_pagingcontrols #listContainer_itemcount>span>strong:last-child{padding-right:0}#listContainer_datatable .pku-recording-check{-webkit-appearance:none;-moz-appearance:none;appearance:none;display:inline-block;position:relative;vertical-align:-2px;box-sizing:border-box;width:15px;height:15px;margin:0 10px 0 0;padding:0;border:1px solid var(--c-border);border-radius:3px;background:var(--c-card);box-shadow:none;cursor:pointer}#listContainer_datatable .pku-recording-check:is(:checked,:indeterminate){background:var(--c-primary);border-color:var(--c-primary)}#listContainer_datatable .pku-recording-check:is(:checked,:indeterminate):after{content:"";position:absolute;top:50%;left:50%}#listContainer_datatable .pku-recording-check:checked:after{width:7px;height:4px;border:solid var(--c-card);border-width:0 0 2px 2px;transform:translate(-50%,calc(-50% - 1px)) rotate(-45deg)}#listContainer_datatable .pku-recording-check:indeterminate:after{width:7px;height:2px;border:0;transform:translate(-50%,-50%);background:var(--c-card)}#listContainer_databody tr:has(.pku-recording-check:checked){background:var(--c-primary-light)}#listContainer_databody .pku-recording-download:disabled{opacity:.55;cursor:default}#listContainer_databody .pku-recording-status:not(:empty){display:block;padding:2px 1em 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}#listContainer_databody .pku-recording-status[data-state=error]{color:var(--red-6)}#listContainer_datatable :is(.pku-recording-check,.pku-recording-download):focus-visible,.pku-art-batch-download-btn:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px}.pku-recording-summary:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 22px;color:var(--c-text);font-size:13px}.pku-recording-summary progress,#listContainer_databody progress{accent-color:var(--c-primary);height:6px;max-width:100%}.pku-recording-summary progress{width:12em}#listContainer_databody progress:not([hidden]){display:block;width:9em;margin:4px 0 6px 12px}#listContainer_databody [hidden],.pku-recording-summary[hidden]{display:none!important}';
   const courseOtherStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);background:var(--c-background);outline:none;border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#actionbar .secondaryButton>a.liveAreaTab{border-bottom:2px solid var(--c-accent)!important}#actionbar+.containerOptions{padding-right:30px;padding-left:30px}#actionbar+.containerOptions .liveArea{border-radius:0 0 5px 5px;border:1px solid var(--c-border);border-top:none}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseClassGradeStyles = '#containerdiv{border:none;background:var(--c-background)}.filterBarHorizontal{background:var(--c-background);border-bottom:1px solid var(--c-border)}#filterby{display:inline-flex;height:100%;padding-top:0;padding-bottom:0}#filterby>li{height:100%;position:relative}#filterby a{box-sizing:border-box;height:100%;display:flex;padding:10px 15px;box-shadow:none!important;font-size:11pt;font-weight:700;color:var(--c-text);border-radius:5px 5px 0 0;border:none;border-bottom:2px solid transparent}#filterby a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)}#filterby a.active{color:var(--c-accent);background:var(--c-background);border-bottom:2px solid var(--c-accent)}.filterBarHorizontal select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:var(--c-card);color:var(--c-text);border:1px solid var(--c-border);border-radius:3px;outline:none}.filterBarHorizontal select:hover{background:var(--c-hover);color:var(--c-title)}.gradeTableNew{display:flex;flex-direction:column;margin-top:50px}.gradeTableNew .grades_header{position:relative;width:100%;left:0;right:0;top:0;margin-top:1em;border:1px solid var(--c-border);border-bottom:none;border-radius:5px 5px 0 0;background:var(--c-card);display:flex;padding:0 10px;height:fit-content;box-sizing:border-box}.gradeTableNew .grades_header>div{color:var(--c-title);font-weight:700;font-size:11pt!important;margin-top:10px;border-bottom:1px solid var(--c-border);padding-bottom:10px!important;margin-bottom:4px;height:fit-content!important}.gradeTableNew>#grades_wrapper{width:100%;display:block;margin-top:0;border:1px solid var(--c-border);border-top:none;border-radius:0 0 5px 5px;background:var(--c-card);padding:0 10px 10px;box-sizing:border-box}#grades_wrapper>div{border-radius:5px;padding:5px 0;border:none;box-sizing:border-box;height:65px}#grades_wrapper>div:not(.calculatedRow):nth-child(2n){background:var(--gray-1)}#grades_wrapper>div:not(.calculatedRow):hover{background:var(--c-hover)}#grades_wrapper .calculatedRow{box-shadow:none;border:none;box-sizing:border-box;border-left:6px solid var(--gray-4);border-radius:0 5px 5px 0;background:var(--gray-2);background:linear-gradient(90deg,var(--gray-2) 10%,var(--c-card) 90%);margin-bottom:10px}#grades_wrapper .calculatedRow input{box-shadow:none;text-decoration:none!important;border:none;color:var(--c-text)}#grades_wrapper>div>div.gradable{height:100%}#grades_wrapper>div>div.gradable,#grades_wrapper>div>div.gradable>a{color:var(--gray-7);font-weight:700;font-size:14px}#grades_wrapper>div>div.gradable>a{width:fit-content;display:block;color:var(--blue-6);overflow:visible;margin-bottom:8px}#grades_wrapper>div>div.gradable>div{font-size:12px;display:inline;color:var(--c-text)}#grades_wrapper>div>div.gradable>div:first-child:before{display:block;margin-bottom:8px;content:""}#grades_wrapper>div>div.gradable>a+div:before{display:none}#grades_wrapper>div>div.gradable>div{margin-right:8px}#grades_wrapper>div>div.activity span{color:var(--c-text)}#grades_wrapper>div>div.grade span.grade{color:var(--cyan-7)}#grades_wrapper>div>div.grade span.pointsPossible{color:var(--c-text)}#grades_wrapper>div>div img.tooltip-icon{width:18px;content:var(--i-tip)}#grades_wrapper>div>div i.icon-comment:before{width:18px;background:var(--i-comment);background-size:contain!important;background-repeat:no-repeat;background-position:center center;content:".";color:transparent}#grades_wrapper>div>div .tooltip{background:var(--c-card);border:1px solid var(--c-border);box-shadow:none!important;color:var(--c-title);text-shadow:none}#grades_wrapper>div>div .tooltipContainer-left .tooltip:after{text-shadow:none}#submissionReceipts{background:var(--c-card);color:var(--c-text);font-family:sans-serif}#grades_wrapper>div{position:relative}#grades_wrapper .itemStats{position:absolute;top:0;right:0;padding:5px}div.lb-overlay{z-index:2000}body div.lb-wrapper{background-color:var(--c-card)!important}body div.lb-wrapper div.lb-header{color:var(--c-text);background:transparent}body div.lb-wrapper div.lb-content{background:transparent}body div.lb-wrapper div.lb-content .container{color:var(--c-text);border:none}';
-  const courseListContentStyles = '#content_listContainer>li{background:var(--c-card);border:1px solid var(--c-border);border-radius:5px;margin-bottom:16px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;height:fit-content}#content_listContainer>li:after{display:none}#content_listContainer>li>img{position:relative;top:0;left:0;padding:5px;border-radius:5px;height:32px;width:32px;box-sizing:border-box;margin-right:10px}#content_listContainer>li>img[src*=document],#content_listContainer>li>img[src*=file],#content_listContainer>li>img{content:var(--i-file);background:var(--red-3)}#content_listContainer>li>img[src*=folder]{content:var(--i-folder);background:var(--orange-3)}#content_listContainer>li>img[src*=link]{content:var(--i-link);background:var(--yellow-3)}#content_listContainer>li>div img[alt=链接的项目]{display:none}#content_listContainer>li>div.item{display:inline;flex-basis:calc(100% - 42px);padding:0}#content_listContainer>li>div.item h3 *{text-decoration:none;color:var(--c-title)!important}#content_listContainer>li>div.details{padding-left:0;flex-basis:100%}#content_listContainer>li>div.details>*:not(.alignPanel):first-child{margin-top:10px!important;border-top:1px solid var(--c-border);padding-top:5px!important}#content_listContainer>li>div.details *{background:var(--c-card);border:none;color:var(--c-text)!important;line-height:1.6!important;font-family:inherit!important;font-size:14px!important;text-decoration:none!important;font-style:normal!important}#content_listContainer>li>div.details img{border-radius:5px}#content_listContainer>li>div.details img[alt=文件]{display:none}#content_listContainer>li>div.details *[style*=background]{background:none!important}#content_listContainer>li>div.details span[style*=text-decoration],#content_listContainer>li>div.details span[style*=color],#content_listContainer>li>div.details span[style*=background]{color:var(--c-text)!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#content_listContainer>li>div.details a,#content_listContainer>li>div.details span[style*="color: #0000ff"]{color:var(--blue-5)!important;text-decoration:none}.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv{display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}#content_listContainer>li>div.item{display:flex!important;align-items:center;justify-content:space-between}#content_listContainer>li>div.item h3{flex:1;margin:0}';
+  const courseListContentStyles = '.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:not(:disabled):hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv:has(>.pku-art-download-all-btn){display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}.pku-art-batch-download-btn:disabled{opacity:.55;cursor:default}#content_listContainer>li{background:var(--c-card);border:1px solid var(--c-border);border-radius:5px;margin-bottom:16px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;height:fit-content}#content_listContainer>li:after{display:none}#content_listContainer>li>img{position:relative;top:0;left:0;padding:5px;border-radius:5px;height:32px;width:32px;box-sizing:border-box;margin-right:10px}#content_listContainer>li>img[src*=document],#content_listContainer>li>img[src*=file],#content_listContainer>li>img{content:var(--i-file);background:var(--red-3)}#content_listContainer>li>img[src*=folder]{content:var(--i-folder);background:var(--orange-3)}#content_listContainer>li>img[src*=link]{content:var(--i-link);background:var(--yellow-3)}#content_listContainer>li>div img[alt=链接的项目]{display:none}#content_listContainer>li>div.item{display:inline;flex-basis:calc(100% - 42px);padding:0}#content_listContainer>li>div.item h3 *{text-decoration:none;color:var(--c-title)!important}#content_listContainer>li>div.details{padding-left:0;flex-basis:100%}#content_listContainer>li>div.details>*:not(.alignPanel):first-child{margin-top:10px!important;border-top:1px solid var(--c-border);padding-top:5px!important}#content_listContainer>li>div.details *{background:var(--c-card);border:none;color:var(--c-text)!important;line-height:1.6!important;font-family:inherit!important;font-size:14px!important;text-decoration:none!important;font-style:normal!important}#content_listContainer>li>div.details img{border-radius:5px}#content_listContainer>li>div.details img[alt=文件]{display:none}#content_listContainer>li>div.details *[style*=background]{background:none!important}#content_listContainer>li>div.details span[style*=text-decoration],#content_listContainer>li>div.details span[style*=color],#content_listContainer>li>div.details span[style*=background]{color:var(--c-text)!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#content_listContainer>li>div.details a,#content_listContainer>li>div.details span[style*="color: #0000ff"]{color:var(--blue-5)!important;text-decoration:none}#content_listContainer>li>div.item{display:flex!important;align-items:center;justify-content:space-between}#content_listContainer>li>div.item h3{flex:1;margin:0}';
   const courseViewAttemptStyles = "#containerdiv{border-radius:5px;background:var(--c-card);padding:16px;border:1px solid var(--c-border)}#containerdiv h3{padding:0;background:none;margin:0 0 10px;font-size:16px;top:0;color:var(--c-title)}#containerdiv>.stepcontent{background:var(--gray-1);box-sizing:border-box;border-radius:5px;margin-bottom:16px}#containerdiv>.stepcontent .label{color:var(--c-text);border-left:3px solid var(--c-accent);padding-left:6px}#containerdiv>.stepcontent .field{color:var(--c-title)}#containerdiv>.stepcontent li:last-child{padding-bottom:0;margin-bottom:0}#containerdiv>.columnStep>div{background:var(--gray-1);padding:5px;box-sizing:border-box;border-radius:5px;margin-bottom:16px}#containerdiv>.columnStep .attachments tr:first-child{border:none}#containerdiv>.columnStep .attachments tr:first-child *{color:var(--c-title);font-weight:700}#containerdiv>.columnStep .attachments tr:not(:first-child){border-top:1px solid var(--c-border)}#containerdiv>.columnStep .attachments tr:not(:first-child) *{padding-top:5px;padding-bottom:5px;color:var(--c-text)}#containerdiv>.iconlegend a{background:var(--c-label);border:1px solid var(--c-border);border-radius:5px;color:var(--c-text);box-shadow:none}#containerdiv>.backLink a{border-radius:5px 0;background:var(--c-card);box-shadow:none;color:var(--c-text)}#containerdiv>.backLink a:hover{background:var(--c-hover);color:var(--c-primary)}";
   const courseToolFrameStyles = '.brandingImgWrap,#appTabList>tbody>tr,.hideoff,#quick_links_wrap,#global-avatar,#global-toggle-img{display:none}#global-nav-link>*{display:none}#global-nav-link,#global-nav-link:hover,#global-nav-link:focus{color:transparent;overflow:hidden;width:32px;height:32px;padding:0;background:transparent;background-image:var(--i-remind)!important;background-size:80%;background-repeat:no-repeat;background-position:center center;border:none;outline:none}.global-nav-bar a.logout-link,.global-nav-bar a.logout-link:hover,.global-nav-bar a.logout-link:focus{color:transparent;width:32px;height:32px;padding:0;background:transparent;background-image:var(--i-exit)!important;background-size:80%;background-repeat:no-repeat;background-position:center center}.container,.locationPane,.contentPane{background-color:var(--c-background)}.tabWrapper-right,#globalNavPageNavArea,#topTabs{background-color:var(--c-navbar)}#globalNavPageNavArea{padding:1em 140px 1em 0;height:60px;box-sizing:border-box;display:flex;text-align:right;justify-content:flex-end;flex-direction:row;background-image:var(--i-logo);background-repeat:no-repeat;background-size:auto 30px;background-position:2em center;border-bottom:1px solid var(--c-border)}.tabWrapper-right,.bouncer[role=presentation]{width:fit-content}.global-nav-bar-wrap{position:absolute;right:50px;display:flex;justify-content:flex-end;flex-direction:row-reverse;background-color:var(--c-navbar);width:100px;height:60px;box-sizing:border-box;margin:0;padding:0;border-bottom:1px solid var(--c-border)}.global-nav-bar{margin:0;float:none;height:60px;display:flex;flex-direction:row-reverse;justify-content:center;align-items:center}.global-nav-bar:not(:first-child){margin:0 5px}table.bouncer,.appTabs td.active,.appTabs a:hover span,.appTabs a:focus span{border:none}.topTabs .tabWrapper-right{height:fit-content;padding:0}#globalNavPageNavArea a,#globalNavPageNavArea td{padding:0!important}#globalNavPageContentArea,#globalNavPageContentArea .locationPane,#contentPanel,#content,#containerdiv,#containerdiv>div,#iframe_wrap{height:fit-content!important}#globalNavPageContentArea{height:calc(100vh - 60px)!important;top:0}nav.navigationPane{height:100%}#side_nav:after{content:"PKU Art @ Arthals";display:block;background-color:var(--c-sidebar);position:absolute;bottom:20px;left:50%;transform:translate(-50%);color:var(--c-text);height:20px;z-index:99999;opacity:.3;visibility:visible!important}.locationPane{background-color:var(--c-background)}.contentPane .shadow{border:none}#pageTitleDiv{margin:0!important}#vertical_container,#bottomButtons{display:none}#global-nav-tools{z-index:9999;height:inherit!important}#global-nav-flyout{box-shadow:none;border-radius:5px;width:40px!important;height:150px!important;transform:translateY(34px);background-color:transparent}#global-nav-tools{background-color:transparent}#global-list-tools{margin:0;box-shadow:var(--c-box-shadow);border:1px solid var(--c-border);padding:5px;border-radius:5px;background-color:var(--c-card)}#global-list-tools>.overview,#global-list-tools>.stream,#global-list-tools>.risktracker{display:none}#global-list-tools>.alerts,#global-list-tools>.grade,#global-list-tools>.calendar{background-color:var(--c-card)}#global-list-tools>.alerts>a:hover,#global-list-tools>.grades>a:hover,#global-list-tools>.calendar>a:hover{background-color:var(--c-hover)}#global-list-tools>.alerts>a{border-radius:5px;background:var(--i-alarm);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.grades>a{border-radius:5px;background:var(--i-idcard);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.calendar>a{border-radius:5px;background:var(--i-calendar-tab);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.more-link>a{border-radius:5px;background:var(--i-idcard);background-size:60%;background-repeat:no-repeat;background-position:center center}#global-more-tools{display:none!important}.mybb-tools li a{opacity:1;background-color:var(--c-card)}.mybb-tools li a:focus,.mybb-tools li a:focus img{outline:none}#globalNavPageNavArea .bouncer *{vertical-align:middle;font-weight:700!important;overflow:visible;border:none}#globalNavPageNavArea a{margin:0}#globalNavPageContentArea,#globalNavPageContentArea .locationPane,#contentPanel,#content{background:var(--c-background)}#side_nav{background:var(--c-sidebar);border-right:1px solid var(--c-border);width:min(25%,300px)!important;padding:1em}#side_nav:before{content:"工具";display:block;width:100%;font-size:19px;text-align:left;color:var(--c-title);font-weight:700;padding:7px 18px 0}#side_nav #mybbListTools{display:flex;flex-direction:column;box-sizing:border-box;width:100%;padding:0 18px;margin-top:0}#side_nav #mybbListTools:before{z-index:1;content:"";color:transparent;visibility:visible;display:block;height:10px;position:relative;top:5px;width:60px;border-radius:50px;box-sizing:border-box;background-color:var(--c-accent);margin-bottom:21px}#side_nav #mybbListTools li{display:none;border:none;border-left:6px solid transparent}#side_nav #mybbListTools li[id*=Alerts],#side_nav #mybbListTools li[id*=MyGrades],#side_nav #mybbListTools li[id*=calendar]{display:block}#side_nav #mybbListTools li *{background-color:transparent;box-shadow:none;outline:none;text-decoration:none}#side_nav #mybbListTools li.active{border-left:6px solid var(--c-accent)}#side_nav #mybbListTools li span.menu-icon{padding-left:50px;border-radius:5px;display:flex;justify-content:left;flex-direction:row;justify-items:flex-start;align-items:center;text-decoration:none!important}#side_nav #mybbListTools li.active span.menu-icon{border-radius:0 5px 5px 0}#side_nav #mybbListTools li[id*=Alerts] span.menu-icon{background:var(--i-sandclock);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=Alerts] span.menu-icon:after{content:"禁止摸鱼";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li[id*=MyGrades] span.menu-icon{background:var(--i-clover);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=MyGrades] span.menu-icon:after{content:"绩点高高";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li[id*=calendar] span.menu-icon{background:var(--i-calendar);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=calendar] span.menu-icon:after{content:"晨钟暮鼓";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li span.menu-icon:hover:after{color:var(--c-accent)}#side_nav #mybbListTools li span.menu-icon:hover{background-color:var(--c-hover)!important}#side_nav #mybbListTools li[id*=Alerts] img{display:none}#iframe_wrap{margin-left:min(25%,300px);position:relative;left:0;box-shadow:none;border:none;display:flex;align-items:center;justify-content:center;height:100%;padding-top:calc(10vh - 30px)}#iframe_wrap iframe{width:min(100%,1200px);height:80vh!important;border-radius:5px;border:1px solid var(--c-border);padding:5px;background:var(--c-card)}';
   const courseToolAlertStyles = 'html,body,#outer_left_stream_alerts{background:var(--c-card)!important}*{box-shadow:none!important}html,.locationPane,#contentPanel{padding:0;height:fit-content}#streamHeader_alerts,#streamHeader_alerts *{background:var(--c-card);text-shadow:none}#settingsContainer_alerts,#outer_left_stream_alerts{border:none}#settingsContainer_alerts{background:var(--c-card);border:1px solid var(--c-border);margin:10px}#settingsContainer_alerts *{color:var(--c-text)}#settingsContainer_alerts .streamSettingHelpLinks{border-top:1px solid var(--c-border)}#streamSettingButtons a{color:var(--cyan-5);border:none;border-radius:3px;font-size:12px;background:var(--c-label)}#streamSettingButtons a:hover{background:var(--cyan-2);color:var(--cyan-7)}#streamHeader_alerts{padding-bottom:0;height:100%;border:none}#streamHeader_alerts span.current-page,#streamHeader_alerts span.icon{display:none}#filter_by_alerts button{color:var(--c-text);border:1px solid var(--c-border);border-radius:.2rem}#filter_by_alerts button:hover{background:var(--c-hover);color:var(--c-accent)}#streamHeader_alerts .title-text{color:var(--c-title);font-weight:700;text-shadow:none;padding-left:12px}#streamHeader_alerts li{padding:0}#streamHeader_alerts a[id*=filter_type_all]{background:var(--c-label);border:1px solid var(--c-border)}#streamHeader_alerts h5{color:var(--c-title);font-weight:700}#streamHeader_alerts a{color:var(--c-text);line-height:1.6;text-decoration:none;border-radius:0;border:none;border-left:4px solid transparent}#streamHeader_alerts a.active{box-shadow:none;border-left:4px solid var(--c-accent)}#streamHeader_alerts a:hover{color:var(--red-5);background:var(--c-hover)}#stream_alerts #stream_currentFilterText_alerts,#stream_alerts .left_stream_wrapper{box-shadow:none;background:var(--c-card);border:none}#stream_currentFilterText_alerts{color:var(--c-text);font-weight:700;text-shadow:none}#left_stream_alerts>div,#left_stream_alerts>div *{color:var(--c-text);font-style:normal;font-family:sans-serif!important;border-radius:5px;border:none}#left_stream_alerts>div.stream_new_entry{background:inherit}#left_stream_alerts>div.stream_new_entry .stream_context:before{content:"New";color:var(--c-accent);font-size:12px;font-weight:700;padding:0 5px;background:var(--c-label);border-radius:5px;margin-right:5px}#left_stream_alerts>div:nth-child(2n){background:var(--gray-1)}#left_stream_alerts>div:hover{background:var(--c-card-hover)!important;transition:all ease-in .2s}#left_stream_alerts>div span.stream_area_name{color:var(--c-secondary)}#left_stream_alerts>div span.inlineContextMenu>a{color:var(--cyan-5);border:none;border-radius:3px;font-size:12px}#left_stream_alerts>div span.inlineContextMenu>a:hover{background:var(--cyan-2);color:var(--cyan-7)}#left_stream_alerts>div div.stream_details *{font-size:14px;line-height:1em;max-width:100%}span.open_stream_settings{background:var(--i-setting)!important;background-repeat:no-repeat;background-position:center center}.streamError{display:none}';
@@ -393,6 +397,7 @@ patterns: [
   var _GM_getValue = (() => typeof GM_getValue != "undefined" ? GM_getValue : void 0)();
   var _GM_setClipboard = (() => typeof GM_setClipboard != "undefined" ? GM_setClipboard : void 0)();
   var _GM_setValue = (() => typeof GM_setValue != "undefined" ? GM_setValue : void 0)();
+  var _GM_xmlhttpRequest = (() => typeof GM_xmlhttpRequest != "undefined" ? GM_xmlhttpRequest : void 0)();
   class ThemeManager {
     constructor() {
       this.themeModes = {
@@ -8637,6 +8642,7 @@ case _FlvTag.VIDEO_TAG:
     });
   }
   async function fetchHlsResource(url, signal, responseType = "arrayBuffer", options = {}) {
+    var _a;
     const {
       maxAttempts = 8,
       omitCredentialsAfterFailure = false,
@@ -8646,6 +8652,7 @@ case _FlvTag.VIDEO_TAG:
     } = options;
     let lastError;
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      await ((_a = options.waitWhilePaused) == null ? void 0 : _a.call(options));
       if (signal == null ? void 0 : signal.aborted) {
         throw signal.reason || new DOMException("下载已取消", "AbortError");
       }
@@ -8774,9 +8781,9 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       console.warn("[PKU Art] 清理 HLS 临时文件失败", error);
     }
   }
-  async function createHlsOutput(fileName) {
+  async function createHlsOutput(fileName, usePicker = true) {
     var _a, _b;
-    if (window.top === window.self && typeof window.showSaveFilePicker === "function") {
+    if (usePicker && window.top === window.self && typeof window.showSaveFilePicker === "function") {
       const fileHandle2 = await window.showSaveFilePicker({
         suggestedName: fileName,
         types: [
@@ -8839,8 +8846,8 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       }
     };
   }
-  async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress }) {
-    const output = await createHlsOutput(fileName);
+  async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress, output: providedOutput, waitWhilePaused }) {
+    const output = providedOutput ?? await createHlsOutput(fileName);
     const mp4 = createMp4Writer(output);
     let outputClosed = false;
     const requestController = new AbortController();
@@ -8890,6 +8897,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       };
       const downloadSegment = async (segment, index) => {
         const encrypted = await fetchHlsResource(segment.url, requestSignal, "arrayBuffer", {
+          waitWhilePaused,
           maxAttempts: Number.POSITIVE_INFINITY,
           omitCredentialsAfterFailure: true,
           requestTimeout: 3e4,
@@ -8948,6 +8956,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
         if (signal.aborted) {
           throw new DOMException("下载已取消", "AbortError");
         }
+        await (waitWhilePaused == null ? void 0 : waitWhilePaused());
         await mp4.write(chunk, segments[index]);
         downloadedBytes += chunk.byteLength;
         completedSegments += 1;
@@ -8971,6 +8980,462 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       mp4.dispose();
       signal.removeEventListener("abort", forwardAbort);
     }
+  }
+  class DownloadControl extends EventTarget {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "controller", new AbortController());
+      __publicField(this, "paused", false);
+    }
+    get signal() {
+      return this.controller.signal;
+    }
+    setPaused(paused) {
+      if (this.paused === paused || this.signal.aborted) return;
+      this.paused = paused;
+      this.dispatchEvent(new Event("change"));
+    }
+    cancel() {
+      this.controller.abort();
+      this.dispatchEvent(new Event("change"));
+    }
+    async wait() {
+      while (this.paused && !this.signal.aborted) {
+        await new Promise((resolve) => this.addEventListener("change", resolve, { once: true }));
+      }
+      this.signal.throwIfAborted();
+    }
+  }
+  const courseOrigin = "https://course.pku.edu.cn";
+  const playerOrigin = "https://onlineroomse.pku.edu.cn";
+  const requestInfo = "pku-art:recording-info:v2";
+  const parallelDownloads = 2;
+  const downloadFrameName = "pku-art-recording-download";
+  function muteDownloadPlayer() {
+    if (typeof HTMLMediaElement === "undefined") return;
+    const mute = (media) => {
+      if (!media.muted) media.muted = true;
+    };
+    const muteTree = (node) => {
+      var _a;
+      if (node instanceof HTMLMediaElement) mute(node);
+      (_a = node.querySelectorAll) == null ? void 0 : _a.call(node, "video,audio").forEach(mute);
+    };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(...args) {
+      mute(this);
+      return play.apply(this, args);
+    };
+    const onMediaEvent = (event) => {
+      if (event.target instanceof HTMLMediaElement) mute(event.target);
+    };
+    document.addEventListener("play", onMediaEvent, true);
+    document.addEventListener("volumechange", onMediaEvent, true);
+    new MutationObserver((records) => {
+      for (const record of records) record.addedNodes.forEach(muteTree);
+    }).observe(document, { childList: true, subtree: true });
+    muteTree(document);
+  }
+  async function streamMp4(url, writer, control, onProgress) {
+    var _a, _b;
+    let request;
+    const abort = () => request == null ? void 0 : request.abort();
+    control.signal.addEventListener("abort", abort);
+    try {
+      let reader, total;
+      try {
+        const response = await fetch(url, { credentials: "include", signal: control.signal });
+        if (!response.ok) throw new Error(`读取 MP4 失败（HTTP ${response.status}）`);
+        total = Number(response.headers.get("content-length"));
+        reader = response.body.getReader();
+      } catch (error) {
+        control.signal.throwIfAborted();
+        if (!(error instanceof TypeError) || typeof _GM_xmlhttpRequest !== "function") throw error;
+        const response = await new Promise((resolve, reject) => {
+          request = _GM_xmlhttpRequest({
+            method: "GET",
+            url,
+            responseType: "stream",
+            fetch: true,
+            onloadstart: resolve,
+            onerror: () => reject(new Error("读取 MP4 失败")),
+            onabort: () => reject(new DOMException("下载已取消", "AbortError"))
+          });
+        });
+        if (response.status >= 400 || !((_a = response.response) == null ? void 0 : _a.getReader)) throw new Error("无法读取 MP4 视频流");
+        total = Number((_b = /^content-length:\s*(\d+)/im.exec(response.responseHeaders || "")) == null ? void 0 : _b[1]);
+        reader = response.response.getReader();
+      }
+      let loaded = 0;
+      while (true) {
+        await control.wait();
+        const { value, done } = await reader.read();
+        if (done) break;
+        await control.wait();
+        await writer.write(value);
+        loaded += value.byteLength;
+        onProgress({ fraction: total > 0 ? loaded / total : null });
+      }
+      if (!loaded) throw new Error("MP4 视频为空");
+      await writer.close();
+    } finally {
+      abort();
+      control.signal.removeEventListener("abort", abort);
+    }
+  }
+  function serveDirectoryDownload(getRecording) {
+    if (window.parent === window) return;
+    let silenced = window.name === downloadFrameName;
+    if (silenced) muteDownloadPlayer();
+    window.addEventListener("message", (event) => {
+      if (event.origin !== courseOrigin || event.source !== window.parent || event.data !== requestInfo) return;
+      const recording = getRecording();
+      const port = event.ports[0];
+      if (!port) return;
+      if (!silenced) {
+        muteDownloadPlayer();
+        silenced = true;
+      }
+      if (!recording) {
+        port.close();
+        return;
+      }
+      const { fileName, isHls, downloadUrl } = recording;
+      port.postMessage({ fileName });
+      const control = new DownloadControl();
+      const onProgress = (progress) => port.postMessage({ progress });
+      port.onmessage = async ({ data }) => {
+        if (data.action === "cancel") return control.cancel();
+        if (data.action === "pause" || data.action === "resume") return control.setPaused(data.action === "pause");
+        const writer = data.stream.getWriter();
+        try {
+          await control.wait();
+          if (isHls) {
+            await downloadHlsVideo({
+              playlistUrl: downloadUrl,
+              fileName,
+              output: writer,
+              onProgress,
+              signal: control.signal,
+              waitWhilePaused: () => control.wait()
+            });
+          } else {
+            await streamMp4(downloadUrl, writer, control, onProgress);
+          }
+          port.postMessage({ done: true });
+        } catch (error) {
+          await writer.abort(error).catch(() => {
+          });
+          port.postMessage({ error: error.message });
+        } finally {
+          port.close();
+        }
+      };
+    });
+  }
+  async function downloadRecording(entry, update) {
+    const { link, control } = entry;
+    const { signal } = control;
+    const response = await fetch(link.href, { signal: AbortSignal.any([signal, AbortSignal.timeout(3e4)]) });
+    if (!response.ok) throw new Error("无法打开观看页面");
+    const wrapper = new DOMParser().parseFromString(await response.text(), "text/html");
+    let player;
+    for (const frame2 of wrapper.querySelectorAll("iframe[src]")) {
+      const url = new URL(frame2.getAttribute("src"), response.url);
+      if (url.origin === playerOrigin || url.origin === "https://yjapise.pku.edu.cn") {
+        player = url;
+        break;
+      }
+    }
+    if (!player) throw new Error("找不到播放器，请刷新目录并确认可以观看");
+    const frame = document.createElement("iframe");
+    frame.hidden = true;
+    frame.name = downloadFrameName;
+    frame.allow = "autoplay 'none'";
+    frame.src = player.href;
+    let port;
+    let output;
+    let timer;
+    let poll;
+    let rejectTransfer;
+    let transferring = false;
+    const resetTimeout = () => {
+      clearTimeout(timer);
+      if (!control.paused && !entry.finalizing) timer = setTimeout(() => rejectTransfer(new Error("播放器长时间无响应")), 3e5);
+    };
+    const onControl = () => {
+      if (signal.aborted) {
+        port == null ? void 0 : port.postMessage({ action: "cancel" });
+        rejectTransfer == null ? void 0 : rejectTransfer(signal.reason);
+      } else if (transferring) {
+        port.postMessage({ action: control.paused ? "pause" : "resume" });
+        resetTimeout();
+      }
+    };
+    control.addEventListener("change", onControl);
+    try {
+      await control.wait();
+      const recording = await new Promise((resolve, reject) => {
+        rejectTransfer = reject;
+        timer = setTimeout(() => reject(new Error("读取录播信息超时，请刷新目录后重试")), 45e3);
+        poll = setInterval(() => {
+          port == null ? void 0 : port.close();
+          const channel = new MessageChannel();
+          port = channel.port1;
+          port.onmessage = ({ data }) => {
+            clearInterval(poll);
+            clearTimeout(timer);
+            resolve(data);
+          };
+          frame.contentWindow.postMessage(requestInfo, playerOrigin, [channel.port2]);
+        }, 750);
+        document.body.append(frame);
+      });
+      await control.wait();
+      output = await createHlsOutput(recording.fileName, false);
+      await control.wait();
+      const { writable, readable } = new TransformStream();
+      const sink = new WritableStream({
+        async write(chunk) {
+          await control.wait();
+          await output.write(chunk);
+        },
+        async close() {
+          await control.wait();
+          entry.finalizing = true;
+          clearTimeout(timer);
+          update("正在保存…", 1);
+          await output.close();
+        }
+      });
+      const transfer = new Promise((resolve, reject) => {
+        rejectTransfer = reject;
+        transferring = true;
+        resetTimeout();
+        port.onmessage = ({ data }) => {
+          resetTimeout();
+          if (data.error) reject(new Error(data.error));
+          else if (data.done) resolve();
+          else if (data.progress) {
+            const p = data.progress;
+            const fraction = p.totalSegments ? p.completedSegments / p.totalSegments : p.fraction;
+            update(p.status === "warning" ? "网络重试中" : "下载中", fraction);
+          }
+        };
+        port.postMessage({ stream: writable }, [writable]);
+      });
+      const saving = readable.pipeTo(sink, { signal });
+      try {
+        await Promise.all([transfer, saving]);
+      } catch (error) {
+        control.cancel();
+        await saving.catch(() => {
+        });
+        throw error;
+      }
+    } catch (error) {
+      await (output == null ? void 0 : output.abort().catch(() => {
+      }));
+      throw error;
+    } finally {
+      control.removeEventListener("change", onControl);
+      clearInterval(poll);
+      clearTimeout(timer);
+      port == null ? void 0 : port.close();
+      frame.remove();
+    }
+  }
+  function button(text, className) {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+  function meter(label) {
+    const node = document.createElement("progress");
+    node.max = 1;
+    node.setAttribute("aria-label", label);
+    return node;
+  }
+  function initializeRecordingDirectory() {
+    if (location.origin !== courseOrigin || !location.pathname.endsWith("/videoList.action")) return;
+    const mount = () => {
+      var _a, _b;
+      const table = document.querySelector("#listContainer_datatable");
+      if (!table) return;
+      const entries = [];
+      const jobs = new Set();
+      const queue = [];
+      let active = 0;
+      const all = document.createElement("input");
+      all.type = "checkbox";
+      all.className = "pku-recording-check";
+      all.title = "全选本页";
+      all.setAttribute("aria-label", all.title);
+      const batch = button("", "pku-art-batch-download-btn pku-art-download-all-btn");
+      batch.innerHTML = downloadIcon;
+      batch.firstElementChild.setAttribute("aria-hidden", "true");
+      const caption = document.createElement("span");
+      batch.append(caption);
+      const summary = document.createElement("div");
+      summary.className = "pku-recording-summary";
+      summary.hidden = true;
+      const totalBar = meter("本批下载总进度");
+      const summaryText = document.createElement("span");
+      summary.append(totalBar, summaryText);
+      function refresh() {
+        var _a2;
+        const available = entries.filter((e) => !e.control);
+        const count = available.filter((e) => e.check.checked).length;
+        all.disabled = !available.length;
+        all.checked = !!count && count === available.length;
+        all.indeterminate = count > 0 && count < available.length;
+        batch.disabled = count === 0;
+        caption.textContent = count ? `下载选中（${count}）` : "下载选中";
+        for (const e of entries) {
+          e.check.disabled = e.start.disabled = !!e.control;
+          e.pause.hidden = !e.control || e.finalizing;
+          e.cancel.hidden = !e.control || e.finalizing;
+          e.pause.textContent = ((_a2 = e.control) == null ? void 0 : _a2.paused) ? "继续" : "暂停";
+        }
+        renderSummary();
+      }
+      function renderSummary() {
+        if (!jobs.size) return;
+        let sum = 0, done = 0, failed = 0, cancelled = 0;
+        for (const job of jobs) {
+          sum += job.fraction || 0;
+          if (job.state === "done") done++;
+          if (job.state === "failed") failed++;
+          if (job.state === "cancelled") cancelled++;
+        }
+        totalBar.value = sum / jobs.size;
+        summary.hidden = false;
+        summaryText.textContent = `总进度 ${Math.floor(totalBar.value * 100)}% · 已完成 ${done}/${jobs.size}` + (failed ? ` · 失败 ${failed}` : "") + (cancelled ? ` · 已取消 ${cancelled}` : "");
+      }
+      function renderRow(e) {
+        var _a2;
+        e.status.textContent = (((_a2 = e.control) == null ? void 0 : _a2.paused) ? "已暂停" : e.message) + (e.control && e.fraction != null ? ` ${Math.floor(e.fraction * 100)}%` : "");
+        e.bar.hidden = !e.control;
+        if (e.fraction == null) e.bar.removeAttribute("value");
+        else e.bar.value = e.fraction;
+      }
+      function finish(e, state, message) {
+        e.state = state;
+        e.message = message;
+        e.control = null;
+        if (state === "done") {
+          e.fraction = 1;
+          e.check.checked = false;
+        }
+        e.status.dataset.state = state === "failed" ? "error" : state;
+        renderRow(e);
+        refresh();
+      }
+      async function startJob(e) {
+        active++;
+        e.state = "running";
+        e.message = "正在读取录播…";
+        renderRow(e);
+        try {
+          await downloadRecording(e, (message, fraction) => {
+            e.message = message;
+            if (Number.isFinite(fraction)) e.fraction = Math.min(1, Math.max(0, fraction));
+            renderRow(e);
+            if (e.finalizing) refresh();
+            else renderSummary();
+          });
+          finish(e, "done", "已交给浏览器保存");
+        } catch (error) {
+          const cancelled = e.cancelRequested;
+          finish(e, cancelled ? "cancelled" : "failed", cancelled ? "已取消" : `下载失败：${error.message}`);
+        } finally {
+          active--;
+          pump();
+        }
+      }
+      function pump() {
+        while (active < parallelDownloads) {
+          const i = queue.findIndex((e) => !e.control.paused);
+          if (i < 0) return;
+          void startJob(queue.splice(i, 1)[0]);
+        }
+      }
+      function enqueue(items) {
+        if (!active && !queue.length) jobs.clear();
+        for (const e of items) {
+          if (e.control) continue;
+          Object.assign(e, {
+            control: new DownloadControl(),
+            state: "queued",
+            fraction: null,
+            message: "等待下载",
+            finalizing: false,
+            cancelRequested: false
+          });
+          delete e.status.dataset.state;
+          jobs.add(e);
+          queue.push(e);
+          renderRow(e);
+        }
+        refresh();
+        pump();
+      }
+      for (const row of table.querySelectorAll("#listContainer_databody tr")) {
+        const link = row.querySelector('a[href*="playVideo.action"]');
+        if (!link || link.origin !== courseOrigin) continue;
+        const name = row.cells[0].innerText.trim();
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "pku-recording-check";
+        check.setAttribute("aria-label", "选择 " + name);
+        row.cells[0].prepend(check);
+        const start = button("下载", "pku-recording-download");
+        const pause = button("暂停", "pku-recording-download");
+        const cancel = button("取消", "pku-recording-download");
+        const status = document.createElement("span");
+        status.className = "pku-recording-status";
+        const bar = meter(name + " 下载进度");
+        bar.hidden = true;
+        link.after(start, pause, cancel, status, bar);
+        const e = { link, check, start, pause, cancel, status, bar };
+        entries.push(e);
+        start.onclick = () => enqueue([e]);
+        pause.onclick = () => {
+          e.control.setPaused(!e.control.paused);
+          renderRow(e);
+          refresh();
+          pump();
+        };
+        cancel.onclick = () => {
+          e.cancelRequested = true;
+          e.control.cancel();
+          if (e.state === "queued") {
+            queue.splice(queue.indexOf(e), 1);
+            finish(e, "cancelled", "已取消");
+            pump();
+          }
+        };
+        check.onchange = refresh;
+      }
+      if (!entries.length) return;
+      all.onchange = () => {
+        for (const e of entries) if (!e.control) e.check.checked = all.checked;
+        refresh();
+      };
+      batch.onclick = () => enqueue(entries.filter((e) => !e.control && e.check.checked));
+      const firstHeader = (_b = (_a = table.tHead) == null ? void 0 : _a.rows[0]) == null ? void 0 : _b.cells[0];
+      if (firstHeader) firstHeader.prepend(all);
+      else table.before(all);
+      const title = document.querySelector("#pageTitleDiv");
+      if (title) title.append(batch);
+      else table.before(batch);
+      table.before(summary);
+      refresh();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
+    else mount();
   }
   function initializeLogoNavigation() {
     if (!/^https:\/\/course\.pku\.edu\.cn\/|^https:\/\/elective\.pku\.edu\.cn\//.test(window.location.href)) {
@@ -9171,6 +9636,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
     let lecturerName = "";
     let fileName = "";
     let isHls = false;
+    serveDirectoryDownload(() => downloadUrl && fileName ? { downloadUrl, fileName, isHls } : null);
     const JWT_STORAGE_KEY = "PKU_ART_DIRECT_DOWNLOAD_JWT";
     const RELOAD_ATTEMPTS_KEY = "PKU_ART_DIRECT_DOWNLOAD_RELOAD_ATTEMPTS";
     const MAX_RELOAD_ATTEMPTS = 3;
@@ -9298,12 +9764,12 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       downloadAreaFooter.removeChild(downloadAreaFooter.firstChild);
     }
     const createFooterButton = (id, label, icon) => {
-      const button = document.createElement("button");
-      button.id = id;
-      button.type = "button";
-      button.className = "PKU-Art";
-      button.innerHTML = `<span class="PKU-Art">${icon}</span><span class="PKU-Art">${label}</span>`;
-      return button;
+      const button2 = document.createElement("button");
+      button2.id = id;
+      button2.type = "button";
+      button2.className = "PKU-Art";
+      button2.innerHTML = `<span class="PKU-Art">${icon}</span><span class="PKU-Art">${label}</span>`;
+      return button2;
     };
     const downloadButton = createFooterButton("injectDownloadButton", "下载视频", downloadIcon);
     const copyDownloadUrlButton = isHls ? null : createFooterButton("injectCopyDownloadUrlButton", "复制链接地址", linkIcon);
@@ -10288,19 +10754,19 @@ ${downloadUrl}`);
       }, 3e3);
     }
     function createDownloadButton(text, onClick) {
-      const button = document.createElement("button");
-      button.className = "PKU-Art pku-art-batch-download-btn";
-      button.innerHTML = `${downloadIcon}<span class="pku-art-batch-download-text">${text}</span>`;
-      button.addEventListener("click", (e) => {
+      const button2 = document.createElement("button");
+      button2.className = "PKU-Art pku-art-batch-download-btn";
+      button2.innerHTML = `${downloadIcon}<span class="pku-art-batch-download-text">${text}</span>`;
+      button2.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const textSpan = button.querySelector(".pku-art-batch-download-text");
+        const textSpan = button2.querySelector(".pku-art-batch-download-text");
         if (textSpan.textContent.includes("下载中") || textSpan.textContent === "下载完成") {
           return;
         }
         onClick(textSpan);
       });
-      return button;
+      return button2;
     }
     function initButtons() {
       const contentItems = document.querySelectorAll("#content_listContainer > li");
@@ -10352,6 +10818,7 @@ ${downloadUrl}`);
       startObserver();
     }
   }
+  initializeRecordingDirectory();
   applyStylesForCurrentPage();
   initializeThemeManager();
   initializeThemeToggleButton();

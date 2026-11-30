@@ -61,6 +61,7 @@ async function fetchHlsResource(url, signal, responseType = 'arrayBuffer', optio
     } = options;
     let lastError;
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        await options.waitWhilePaused?.();
         if (signal?.aborted) {
             throw signal.reason || new DOMException('下载已取消', 'AbortError');
         }
@@ -207,8 +208,8 @@ async function cleanStaleHlsFiles(root) {
     }
 }
 
-async function createHlsOutput(fileName) {
-    if (window.top === window.self && typeof window.showSaveFilePicker === 'function') {
+export async function createHlsOutput(fileName, usePicker = true) {
+    if (usePicker && window.top === window.self && typeof window.showSaveFilePicker === 'function') {
         const fileHandle = await window.showSaveFilePicker({
             suggestedName: fileName,
             types: [
@@ -275,8 +276,8 @@ async function createHlsOutput(fileName) {
     };
 }
 
-export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress }) {
-    const output = await createHlsOutput(fileName);
+export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress, output: providedOutput, waitWhilePaused }) {
+    const output = providedOutput ?? await createHlsOutput(fileName);
     const mp4 = createMp4Writer(output);
     let outputClosed = false;
     const requestController = new AbortController();
@@ -333,6 +334,7 @@ export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgre
 
         const downloadSegment = async (segment, index) => {
             const encrypted = await fetchHlsResource(segment.url, requestSignal, 'arrayBuffer', {
+                waitWhilePaused,
                 maxAttempts: Number.POSITIVE_INFINITY,
                 omitCredentialsAfterFailure: true,
                 requestTimeout: 30_000,
@@ -402,6 +404,7 @@ export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgre
             if (signal.aborted) {
                 throw new DOMException('下载已取消', 'AbortError');
             }
+            await waitWhilePaused?.();
             await mp4.write(chunk, segments[index]);
             downloadedBytes += chunk.byteLength;
             completedSegments += 1;

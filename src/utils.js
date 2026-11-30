@@ -1,3 +1,4 @@
+import { serveDirectoryDownload } from './recording-directory.js';
 import { downloadHlsVideo } from './hls-download.js';
 import { downloadIcon, linkIcon, refreshIcon, closeIcon, validIcon, invalidIcon } from './icon.js';
 
@@ -269,6 +270,8 @@ async function initializeDirectDownload() {
     let lecturerName = '';
     let fileName = '';
     let isHls = false;
+
+    serveDirectoryDownload(() => downloadUrl && fileName ? { downloadUrl, fileName, isHls } : null);
 
     const JWT_STORAGE_KEY = 'PKU_ART_DIRECT_DOWNLOAD_JWT';
     const RELOAD_ATTEMPTS_KEY = 'PKU_ART_DIRECT_DOWNLOAD_RELOAD_ATTEMPTS';
