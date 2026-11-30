@@ -267,35 +267,3 @@ test('timestamp discontinuities preserve a continuous MP4 timeline', { skip: !ha
     mp4.dispose();
     verifyMp4(Buffer.concat(output.chunks), 'discontinuity.mp4');
 });
-
-test('directory player streams encrypted HLS over a transferred stream', { skip: !hasFfmpeg }, async (t) => {
-    const { serveDirectoryDownload } = await import('../src/recording-directory.js');
-    const output = memoryOutput();
-    installPicker(t, output);
-    const parent = {};
-    window.parent = parent;
-    let handleRequest;
-    window.addEventListener = (name, fn) => { if (name === 'message') handleRequest = fn; };
-    mockPlaylist(t, { encrypted: true });
-    const recording = { isHls: true, downloadUrl: 'https://example.test/master.m3u8', fileName: '回放.mp4' };
-    serveDirectoryDownload(() => recording);
-    const { port1, port2 } = new MessageChannel();
-    t.after(() => { port1.close(); port2.close(); });
-    const next = () => new Promise((resolve) => port1.once('message', resolve));
-    const info = next();
-    handleRequest({ origin: 'https://course.pku.edu.cn', source: parent, data: 'pku-art:recording-info', ports: [port2] });
-    assert.deepEqual(await info, recording);
-    const { writable, readable } = new TransformStream();
-    const saving = readable.pipeTo(new WritableStream({
-        write: (chunk) => output.write(chunk),
-        close: () => output.close(),
-    }));
-    const finished = new Promise((resolve, reject) => port1.on('message', (message) => {
-        if (message.error) reject(new Error(message.error));
-        if (message.done) resolve();
-    }));
-    port1.postMessage(writable, [writable]);
-    await Promise.all([saving, finished]);
-    assert.equal(output.closed, true);
-    verifyMp4(Buffer.concat(output.chunks), 'directory.mp4');
-});

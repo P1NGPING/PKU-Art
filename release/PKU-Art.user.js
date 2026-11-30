@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PKU-Art
 // @namespace    arthals/pku-art
-// @version      2.6.28
+// @version      2.6.27.1
 // @author       Arthals
 // @description  给你一个足够好看的北大网站。
 // @license      GPL-3.0 license
@@ -19,7 +19,7 @@
 // @inject-into  page
 // @run-at       document-start
 // @author-blog  https://arthals.ink
-// @date         2026/11/30
+// @date         2026/11/12
 // ==/UserScript==
 
 (function () {
@@ -35,10 +35,10 @@
   const courseTeachingStaffListStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseClassinStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseBlankPageStyles = '#containerdiv{border:1px solid var(--c-border);background:var(--c-card);margin-bottom:2em;border-radius:5px;padding:20px 30px;color:var(--c-text)}#containerdiv *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px!important;line-height:1.6}#containerdiv *[style*=background-color],#containerdiv *[style*=text-decoration]{background-color:transparent!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#containerdiv *[style*="text-decoration-style: initial;"]:not([style*=background-color]){background:none!important}';
-  const courseVideolistStyles = '.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:not(:disabled):hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv:has(>.pku-art-download-all-btn){display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}.pku-art-batch-download-btn:disabled{opacity:.55;cursor:default}.container{margin-top:0;padding-top:0}.searchbar{display:none}#listContainer{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px;padding:5px 0}#listContainer_datatable{padding:0 10px;background:var(--c-card)}#listContainer_datatable .inventoryListHead th{color:var(--c-title);font-weight:700;padding-left:12px}#listContainer_datatable>.inventoryListHead th{border-bottom:1px solid var(--c-border)!important}#listContainer_databody{border-bottom:none}#listContainer_databody>tr{background:var(--c-card)}#listContainer_databody>tr:nth-child(2n){background:var(--gray-1)}#containerdiv{width:inherit}#listContainer_databody>tr>*:first-child{border-radius:5px 0 0 5px}#listContainer_databody>tr>*:last-child{border-radius:0 5px 5px 0;border-bottom:none!important}#listContainer_databody>tr:last-child>*{border-bottom:none!important}#listContainer_databody>tr>*{line-height:24px;margin-top:5px;border:none}#listContainer_databody>tr *{color:var(--c-text)}#listContainer_databody .pku-recording-download{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:transparent;border:0;box-shadow:none;font:inherit;line-height:inherit;cursor:pointer;margin:0}#listContainer_databody>tr .table-data-cell-value>a,#listContainer_databody .pku-recording-download{color:var(--cyan-7);border-radius:3px;padding:0 1em}#listContainer_databody>tr .table-data-cell-value>a:hover,#listContainer_databody .pku-recording-download:not(:disabled):hover{text-decoration:none;background:var(--cyan-2)}#listContainer>.rumble_top{display:none}#listContainer_nav_batch_bot{display:flex;justify-content:center;padding:10px 0 0}#listContainer_nav_batch_bot>.inventory_paging{margin:0;padding:0}#listContainer_navpaging_bot .jumpToLinkContainer,#listContainer_navpaging_bot .jumpToLinkContainer *{background:var(--c-primary-light);color:var(--c-primary);border:none;box-shadow:none}#listContainer_navpaging_bot .jumpToLinkContainer{border-radius:5px;padding:5px 8px;display:inline-flex;justify-content:center}#listContainer_navpaging_bot>a{background-color:transparent;border:none;box-shadow:none}#listContainer_pagingcontrols{display:flex;justify-content:center;width:100%;margin-bottom:5px}#listContainer_pagingcontrols #listContainer_itemcount>span{border:none;padding:0;margin:0;color:var(--c-text)}#listContainer_pagingcontrols #listContainer_itemcount>span>strong{color:var(--c-title);display:inline;padding:0 5px}#listContainer_pagingcontrols #listContainer_itemcount>span>strong:last-child{padding-right:0}#listContainer_datatable .pku-recording-check{-webkit-appearance:none;-moz-appearance:none;appearance:none;display:inline-block;position:relative;vertical-align:-2px;box-sizing:border-box;width:15px;height:15px;margin:0 10px 0 0;padding:0;border:1px solid var(--c-border);border-radius:3px;background:var(--c-card);box-shadow:none;cursor:pointer}#listContainer_datatable .pku-recording-check:is(:checked,:indeterminate){background:var(--c-primary);border-color:var(--c-primary)}#listContainer_datatable .pku-recording-check:is(:checked,:indeterminate):after{content:"";position:absolute;top:50%;left:50%}#listContainer_datatable .pku-recording-check:checked:after{width:7px;height:4px;border:solid var(--c-card);border-width:0 0 2px 2px;transform:translate(-50%,calc(-50% - 1px)) rotate(-45deg)}#listContainer_datatable .pku-recording-check:indeterminate:after{width:7px;height:2px;border:0;transform:translate(-50%,-50%);background:var(--c-card)}#listContainer_databody tr:has(.pku-recording-check:checked){background:var(--c-primary-light)}#listContainer_databody .pku-recording-download:disabled{opacity:.55;cursor:default}#listContainer_databody .pku-recording-status:not(:empty){display:block;padding:2px 1em 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}#listContainer_databody .pku-recording-status[data-state=error]{color:var(--red-6)}#listContainer_datatable :is(.pku-recording-check,.pku-recording-download):focus-visible,.pku-art-batch-download-btn:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px}';
+  const courseVideolistStyles = ".container{margin-top:0;padding-top:0}.searchbar{display:none}#listContainer{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px;padding:5px 0}#listContainer_datatable{padding:0 10px;background:var(--c-card)}#listContainer_datatable .inventoryListHead *{color:var(--c-title);font-weight:700;padding-left:12px}#listContainer_datatable>.inventoryListHead *{border-bottom:1px solid var(--c-border)!important}#listContainer_databody{border-bottom:none}#listContainer_databody>tr{background:var(--c-card)}#listContainer_databody>tr:nth-child(2n){background:var(--gray-1)}#containerdiv{width:inherit}#listContainer_databody>tr>*:first-child{border-radius:5px 0 0 5px}#listContainer_databody>tr>*:last-child{border-radius:0 5px 5px 0;border-bottom:none!important}#listContainer_databody>tr:last-child>*{border-bottom:none!important}#listContainer_databody>tr>*{line-height:24px;margin-top:5px;border:none}#listContainer_databody>tr *{color:var(--c-text)}#listContainer_databody>tr .table-data-cell-value>a{color:var(--cyan-7);border-radius:3px;padding:0 1em}#listContainer_databody>tr .table-data-cell-value>a:hover{text-decoration:none;background:var(--cyan-2)}#listContainer>.rumble_top{display:none}#listContainer_nav_batch_bot{display:flex;justify-content:center;padding:10px 0 0}#listContainer_nav_batch_bot>.inventory_paging{margin:0;padding:0}#listContainer_navpaging_bot .jumpToLinkContainer,#listContainer_navpaging_bot .jumpToLinkContainer *{background:var(--c-primary-light);color:var(--c-primary);border:none;box-shadow:none}#listContainer_navpaging_bot .jumpToLinkContainer{border-radius:5px;padding:5px 8px;display:inline-flex;justify-content:center}#listContainer_navpaging_bot>a{background-color:transparent;border:none;box-shadow:none}#listContainer_pagingcontrols{display:flex;justify-content:center;width:100%;margin-bottom:5px}#listContainer_pagingcontrols #listContainer_itemcount>span{border:none;padding:0;margin:0;color:var(--c-text)}#listContainer_pagingcontrols #listContainer_itemcount>span>strong{color:var(--c-title);display:inline;padding:0 5px}#listContainer_pagingcontrols #listContainer_itemcount>span>strong:last-child{padding-right:0}";
   const courseOtherStyles = "#pageTitleDiv>*:not([id=pageTitleBar]){display:none}#pageTitleDiv{color:transparent}#actionbar{border:none;border-bottom:1px solid var(--c-border)}#actionbar .mainButton>a,#actionbar .secondaryButton>a{color:var(--c-text);background:var(--c-background);outline:none;border-radius:5px 5px 0 0;border-bottom:2px solid transparent!important}#actionbar .mainButton>a:hover,#actionbar .secondaryButton>a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)!important}#actionbar .secondaryButton>a.liveAreaTab{border-bottom:2px solid var(--c-accent)!important}#actionbar+.containerOptions{padding-right:30px;padding-left:30px}#actionbar+.containerOptions .liveArea{border-radius:0 0 5px 5px;border:1px solid var(--c-border);border-top:none}#searchForm{display:none}.container{border:1px solid var(--c-border);background:var(--c-card);border-radius:5px}.container *{font-family:inherit!important;color:var(--c-text)!important;text-decoration:none!important;font-style:normal!important;font-size:14px;line-height:1.6}.container .backLink a{background:var(--c-card)}.container .backLink a:hover{background-color:var(--c-hover)}";
   const courseClassGradeStyles = '#containerdiv{border:none;background:var(--c-background)}.filterBarHorizontal{background:var(--c-background);border-bottom:1px solid var(--c-border)}#filterby{display:inline-flex;height:100%;padding-top:0;padding-bottom:0}#filterby>li{height:100%;position:relative}#filterby a{box-sizing:border-box;height:100%;display:flex;padding:10px 15px;box-shadow:none!important;font-size:11pt;font-weight:700;color:var(--c-text);border-radius:5px 5px 0 0;border:none;border-bottom:2px solid transparent}#filterby a:hover{background:var(--c-hover);border-bottom:2px solid var(--c-accent)}#filterby a.active{color:var(--c-accent);background:var(--c-background);border-bottom:2px solid var(--c-accent)}.filterBarHorizontal select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:var(--c-card);color:var(--c-text);border:1px solid var(--c-border);border-radius:3px;outline:none}.filterBarHorizontal select:hover{background:var(--c-hover);color:var(--c-title)}.gradeTableNew{display:flex;flex-direction:column;margin-top:50px}.gradeTableNew .grades_header{position:relative;width:100%;left:0;right:0;top:0;margin-top:1em;border:1px solid var(--c-border);border-bottom:none;border-radius:5px 5px 0 0;background:var(--c-card);display:flex;padding:0 10px;height:fit-content;box-sizing:border-box}.gradeTableNew .grades_header>div{color:var(--c-title);font-weight:700;font-size:11pt!important;margin-top:10px;border-bottom:1px solid var(--c-border);padding-bottom:10px!important;margin-bottom:4px;height:fit-content!important}.gradeTableNew>#grades_wrapper{width:100%;display:block;margin-top:0;border:1px solid var(--c-border);border-top:none;border-radius:0 0 5px 5px;background:var(--c-card);padding:0 10px 10px;box-sizing:border-box}#grades_wrapper>div{border-radius:5px;padding:5px 0;border:none;box-sizing:border-box;height:65px}#grades_wrapper>div:not(.calculatedRow):nth-child(2n){background:var(--gray-1)}#grades_wrapper>div:not(.calculatedRow):hover{background:var(--c-hover)}#grades_wrapper .calculatedRow{box-shadow:none;border:none;box-sizing:border-box;border-left:6px solid var(--gray-4);border-radius:0 5px 5px 0;background:var(--gray-2);background:linear-gradient(90deg,var(--gray-2) 10%,var(--c-card) 90%);margin-bottom:10px}#grades_wrapper .calculatedRow input{box-shadow:none;text-decoration:none!important;border:none;color:var(--c-text)}#grades_wrapper>div>div.gradable{height:100%}#grades_wrapper>div>div.gradable,#grades_wrapper>div>div.gradable>a{color:var(--gray-7);font-weight:700;font-size:14px}#grades_wrapper>div>div.gradable>a{width:fit-content;display:block;color:var(--blue-6);overflow:visible;margin-bottom:8px}#grades_wrapper>div>div.gradable>div{font-size:12px;display:inline;color:var(--c-text)}#grades_wrapper>div>div.gradable>div:first-child:before{display:block;margin-bottom:8px;content:""}#grades_wrapper>div>div.gradable>a+div:before{display:none}#grades_wrapper>div>div.gradable>div{margin-right:8px}#grades_wrapper>div>div.activity span{color:var(--c-text)}#grades_wrapper>div>div.grade span.grade{color:var(--cyan-7)}#grades_wrapper>div>div.grade span.pointsPossible{color:var(--c-text)}#grades_wrapper>div>div img.tooltip-icon{width:18px;content:var(--i-tip)}#grades_wrapper>div>div i.icon-comment:before{width:18px;background:var(--i-comment);background-size:contain!important;background-repeat:no-repeat;background-position:center center;content:".";color:transparent}#grades_wrapper>div>div .tooltip{background:var(--c-card);border:1px solid var(--c-border);box-shadow:none!important;color:var(--c-title);text-shadow:none}#grades_wrapper>div>div .tooltipContainer-left .tooltip:after{text-shadow:none}#submissionReceipts{background:var(--c-card);color:var(--c-text);font-family:sans-serif}#grades_wrapper>div{position:relative}#grades_wrapper .itemStats{position:absolute;top:0;right:0;padding:5px}div.lb-overlay{z-index:2000}body div.lb-wrapper{background-color:var(--c-card)!important}body div.lb-wrapper div.lb-header{color:var(--c-text);background:transparent}body div.lb-wrapper div.lb-content{background:transparent}body div.lb-wrapper div.lb-content .container{color:var(--c-text);border:none}';
-  const courseListContentStyles = '.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:not(:disabled):hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv:has(>.pku-art-download-all-btn){display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}.pku-art-batch-download-btn:disabled{opacity:.55;cursor:default}#content_listContainer>li{background:var(--c-card);border:1px solid var(--c-border);border-radius:5px;margin-bottom:16px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;height:fit-content}#content_listContainer>li:after{display:none}#content_listContainer>li>img{position:relative;top:0;left:0;padding:5px;border-radius:5px;height:32px;width:32px;box-sizing:border-box;margin-right:10px}#content_listContainer>li>img[src*=document],#content_listContainer>li>img[src*=file],#content_listContainer>li>img{content:var(--i-file);background:var(--red-3)}#content_listContainer>li>img[src*=folder]{content:var(--i-folder);background:var(--orange-3)}#content_listContainer>li>img[src*=link]{content:var(--i-link);background:var(--yellow-3)}#content_listContainer>li>div img[alt=链接的项目]{display:none}#content_listContainer>li>div.item{display:inline;flex-basis:calc(100% - 42px);padding:0}#content_listContainer>li>div.item h3 *{text-decoration:none;color:var(--c-title)!important}#content_listContainer>li>div.details{padding-left:0;flex-basis:100%}#content_listContainer>li>div.details>*:not(.alignPanel):first-child{margin-top:10px!important;border-top:1px solid var(--c-border);padding-top:5px!important}#content_listContainer>li>div.details *{background:var(--c-card);border:none;color:var(--c-text)!important;line-height:1.6!important;font-family:inherit!important;font-size:14px!important;text-decoration:none!important;font-style:normal!important}#content_listContainer>li>div.details img{border-radius:5px}#content_listContainer>li>div.details img[alt=文件]{display:none}#content_listContainer>li>div.details *[style*=background]{background:none!important}#content_listContainer>li>div.details span[style*=text-decoration],#content_listContainer>li>div.details span[style*=color],#content_listContainer>li>div.details span[style*=background]{color:var(--c-text)!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#content_listContainer>li>div.details a,#content_listContainer>li>div.details span[style*="color: #0000ff"]{color:var(--blue-5)!important;text-decoration:none}#content_listContainer>li>div.item{display:flex!important;align-items:center;justify-content:space-between}#content_listContainer>li>div.item h3{flex:1;margin:0}';
+  const courseListContentStyles = '#content_listContainer>li{background:var(--c-card);border:1px solid var(--c-border);border-radius:5px;margin-bottom:16px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;height:fit-content}#content_listContainer>li:after{display:none}#content_listContainer>li>img{position:relative;top:0;left:0;padding:5px;border-radius:5px;height:32px;width:32px;box-sizing:border-box;margin-right:10px}#content_listContainer>li>img[src*=document],#content_listContainer>li>img[src*=file],#content_listContainer>li>img{content:var(--i-file);background:var(--red-3)}#content_listContainer>li>img[src*=folder]{content:var(--i-folder);background:var(--orange-3)}#content_listContainer>li>img[src*=link]{content:var(--i-link);background:var(--yellow-3)}#content_listContainer>li>div img[alt=链接的项目]{display:none}#content_listContainer>li>div.item{display:inline;flex-basis:calc(100% - 42px);padding:0}#content_listContainer>li>div.item h3 *{text-decoration:none;color:var(--c-title)!important}#content_listContainer>li>div.details{padding-left:0;flex-basis:100%}#content_listContainer>li>div.details>*:not(.alignPanel):first-child{margin-top:10px!important;border-top:1px solid var(--c-border);padding-top:5px!important}#content_listContainer>li>div.details *{background:var(--c-card);border:none;color:var(--c-text)!important;line-height:1.6!important;font-family:inherit!important;font-size:14px!important;text-decoration:none!important;font-style:normal!important}#content_listContainer>li>div.details img{border-radius:5px}#content_listContainer>li>div.details img[alt=文件]{display:none}#content_listContainer>li>div.details *[style*=background]{background:none!important}#content_listContainer>li>div.details span[style*=text-decoration],#content_listContainer>li>div.details span[style*=color],#content_listContainer>li>div.details span[style*=background]{color:var(--c-text)!important;background:linear-gradient(180deg,transparent 90%,var(--red-2) 90%)!important}#content_listContainer>li>div.details a,#content_listContainer>li>div.details span[style*="color: #0000ff"]{color:var(--blue-5)!important;text-decoration:none}.pku-art-batch-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-border);border-radius:5px;background:var(--c-card);color:var(--c-text);font-size:13px;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0}.pku-art-batch-download-btn:hover{background:var(--blue-2);border-color:var(--blue-4);color:var(--blue-6)}.pku-art-batch-download-btn svg{width:16px;height:16px;flex-shrink:0;fill:currentColor}.pku-art-download-all-btn{background:var(--c-button)}#pageTitleDiv{display:flex!important;align-items:center}#pageTitleDiv>.pku-art-download-all-btn{margin-left:auto}#content_listContainer>li>div.item{display:flex!important;align-items:center;justify-content:space-between}#content_listContainer>li>div.item h3{flex:1;margin:0}';
   const courseViewAttemptStyles = "#containerdiv{border-radius:5px;background:var(--c-card);padding:16px;border:1px solid var(--c-border)}#containerdiv h3{padding:0;background:none;margin:0 0 10px;font-size:16px;top:0;color:var(--c-title)}#containerdiv>.stepcontent{background:var(--gray-1);box-sizing:border-box;border-radius:5px;margin-bottom:16px}#containerdiv>.stepcontent .label{color:var(--c-text);border-left:3px solid var(--c-accent);padding-left:6px}#containerdiv>.stepcontent .field{color:var(--c-title)}#containerdiv>.stepcontent li:last-child{padding-bottom:0;margin-bottom:0}#containerdiv>.columnStep>div{background:var(--gray-1);padding:5px;box-sizing:border-box;border-radius:5px;margin-bottom:16px}#containerdiv>.columnStep .attachments tr:first-child{border:none}#containerdiv>.columnStep .attachments tr:first-child *{color:var(--c-title);font-weight:700}#containerdiv>.columnStep .attachments tr:not(:first-child){border-top:1px solid var(--c-border)}#containerdiv>.columnStep .attachments tr:not(:first-child) *{padding-top:5px;padding-bottom:5px;color:var(--c-text)}#containerdiv>.iconlegend a{background:var(--c-label);border:1px solid var(--c-border);border-radius:5px;color:var(--c-text);box-shadow:none}#containerdiv>.backLink a{border-radius:5px 0;background:var(--c-card);box-shadow:none;color:var(--c-text)}#containerdiv>.backLink a:hover{background:var(--c-hover);color:var(--c-primary)}";
   const courseToolFrameStyles = '.brandingImgWrap,#appTabList>tbody>tr,.hideoff,#quick_links_wrap,#global-avatar,#global-toggle-img{display:none}#global-nav-link>*{display:none}#global-nav-link,#global-nav-link:hover,#global-nav-link:focus{color:transparent;overflow:hidden;width:32px;height:32px;padding:0;background:transparent;background-image:var(--i-remind)!important;background-size:80%;background-repeat:no-repeat;background-position:center center;border:none;outline:none}.global-nav-bar a.logout-link,.global-nav-bar a.logout-link:hover,.global-nav-bar a.logout-link:focus{color:transparent;width:32px;height:32px;padding:0;background:transparent;background-image:var(--i-exit)!important;background-size:80%;background-repeat:no-repeat;background-position:center center}.container,.locationPane,.contentPane{background-color:var(--c-background)}.tabWrapper-right,#globalNavPageNavArea,#topTabs{background-color:var(--c-navbar)}#globalNavPageNavArea{padding:1em 140px 1em 0;height:60px;box-sizing:border-box;display:flex;text-align:right;justify-content:flex-end;flex-direction:row;background-image:var(--i-logo);background-repeat:no-repeat;background-size:auto 30px;background-position:2em center;border-bottom:1px solid var(--c-border)}.tabWrapper-right,.bouncer[role=presentation]{width:fit-content}.global-nav-bar-wrap{position:absolute;right:50px;display:flex;justify-content:flex-end;flex-direction:row-reverse;background-color:var(--c-navbar);width:100px;height:60px;box-sizing:border-box;margin:0;padding:0;border-bottom:1px solid var(--c-border)}.global-nav-bar{margin:0;float:none;height:60px;display:flex;flex-direction:row-reverse;justify-content:center;align-items:center}.global-nav-bar:not(:first-child){margin:0 5px}table.bouncer,.appTabs td.active,.appTabs a:hover span,.appTabs a:focus span{border:none}.topTabs .tabWrapper-right{height:fit-content;padding:0}#globalNavPageNavArea a,#globalNavPageNavArea td{padding:0!important}#globalNavPageContentArea,#globalNavPageContentArea .locationPane,#contentPanel,#content,#containerdiv,#containerdiv>div,#iframe_wrap{height:fit-content!important}#globalNavPageContentArea{height:calc(100vh - 60px)!important;top:0}nav.navigationPane{height:100%}#side_nav:after{content:"PKU Art @ Arthals";display:block;background-color:var(--c-sidebar);position:absolute;bottom:20px;left:50%;transform:translate(-50%);color:var(--c-text);height:20px;z-index:99999;opacity:.3;visibility:visible!important}.locationPane{background-color:var(--c-background)}.contentPane .shadow{border:none}#pageTitleDiv{margin:0!important}#vertical_container,#bottomButtons{display:none}#global-nav-tools{z-index:9999;height:inherit!important}#global-nav-flyout{box-shadow:none;border-radius:5px;width:40px!important;height:150px!important;transform:translateY(34px);background-color:transparent}#global-nav-tools{background-color:transparent}#global-list-tools{margin:0;box-shadow:var(--c-box-shadow);border:1px solid var(--c-border);padding:5px;border-radius:5px;background-color:var(--c-card)}#global-list-tools>.overview,#global-list-tools>.stream,#global-list-tools>.risktracker{display:none}#global-list-tools>.alerts,#global-list-tools>.grade,#global-list-tools>.calendar{background-color:var(--c-card)}#global-list-tools>.alerts>a:hover,#global-list-tools>.grades>a:hover,#global-list-tools>.calendar>a:hover{background-color:var(--c-hover)}#global-list-tools>.alerts>a{border-radius:5px;background:var(--i-alarm);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.grades>a{border-radius:5px;background:var(--i-idcard);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.calendar>a{border-radius:5px;background:var(--i-calendar-tab);background-size:60%;background-repeat:no-repeat;background-position:center center;margin:0 auto}#global-list-tools>.more-link>a{border-radius:5px;background:var(--i-idcard);background-size:60%;background-repeat:no-repeat;background-position:center center}#global-more-tools{display:none!important}.mybb-tools li a{opacity:1;background-color:var(--c-card)}.mybb-tools li a:focus,.mybb-tools li a:focus img{outline:none}#globalNavPageNavArea .bouncer *{vertical-align:middle;font-weight:700!important;overflow:visible;border:none}#globalNavPageNavArea a{margin:0}#globalNavPageContentArea,#globalNavPageContentArea .locationPane,#contentPanel,#content{background:var(--c-background)}#side_nav{background:var(--c-sidebar);border-right:1px solid var(--c-border);width:min(25%,300px)!important;padding:1em}#side_nav:before{content:"工具";display:block;width:100%;font-size:19px;text-align:left;color:var(--c-title);font-weight:700;padding:7px 18px 0}#side_nav #mybbListTools{display:flex;flex-direction:column;box-sizing:border-box;width:100%;padding:0 18px;margin-top:0}#side_nav #mybbListTools:before{z-index:1;content:"";color:transparent;visibility:visible;display:block;height:10px;position:relative;top:5px;width:60px;border-radius:50px;box-sizing:border-box;background-color:var(--c-accent);margin-bottom:21px}#side_nav #mybbListTools li{display:none;border:none;border-left:6px solid transparent}#side_nav #mybbListTools li[id*=Alerts],#side_nav #mybbListTools li[id*=MyGrades],#side_nav #mybbListTools li[id*=calendar]{display:block}#side_nav #mybbListTools li *{background-color:transparent;box-shadow:none;outline:none;text-decoration:none}#side_nav #mybbListTools li.active{border-left:6px solid var(--c-accent)}#side_nav #mybbListTools li span.menu-icon{padding-left:50px;border-radius:5px;display:flex;justify-content:left;flex-direction:row;justify-items:flex-start;align-items:center;text-decoration:none!important}#side_nav #mybbListTools li.active span.menu-icon{border-radius:0 5px 5px 0}#side_nav #mybbListTools li[id*=Alerts] span.menu-icon{background:var(--i-sandclock);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=Alerts] span.menu-icon:after{content:"禁止摸鱼";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li[id*=MyGrades] span.menu-icon{background:var(--i-clover);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=MyGrades] span.menu-icon:after{content:"绩点高高";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li[id*=calendar] span.menu-icon{background:var(--i-calendar);background-repeat:no-repeat;background-size:25px 25px;background-position:10px;transition:all ease-in-out .15s}#side_nav #mybbListTools li[id*=calendar] span.menu-icon:after{content:"晨钟暮鼓";color:var(--c-text);display:block;font-size:16px}#side_nav #mybbListTools li span.menu-icon:hover:after{color:var(--c-accent)}#side_nav #mybbListTools li span.menu-icon:hover{background-color:var(--c-hover)!important}#side_nav #mybbListTools li[id*=Alerts] img{display:none}#iframe_wrap{margin-left:min(25%,300px);position:relative;left:0;box-shadow:none;border:none;display:flex;align-items:center;justify-content:center;height:100%;padding-top:calc(10vh - 30px)}#iframe_wrap iframe{width:min(100%,1200px);height:80vh!important;border-radius:5px;border:1px solid var(--c-border);padding:5px;background:var(--c-card)}';
   const courseToolAlertStyles = 'html,body,#outer_left_stream_alerts{background:var(--c-card)!important}*{box-shadow:none!important}html,.locationPane,#contentPanel{padding:0;height:fit-content}#streamHeader_alerts,#streamHeader_alerts *{background:var(--c-card);text-shadow:none}#settingsContainer_alerts,#outer_left_stream_alerts{border:none}#settingsContainer_alerts{background:var(--c-card);border:1px solid var(--c-border);margin:10px}#settingsContainer_alerts *{color:var(--c-text)}#settingsContainer_alerts .streamSettingHelpLinks{border-top:1px solid var(--c-border)}#streamSettingButtons a{color:var(--cyan-5);border:none;border-radius:3px;font-size:12px;background:var(--c-label)}#streamSettingButtons a:hover{background:var(--cyan-2);color:var(--cyan-7)}#streamHeader_alerts{padding-bottom:0;height:100%;border:none}#streamHeader_alerts span.current-page,#streamHeader_alerts span.icon{display:none}#filter_by_alerts button{color:var(--c-text);border:1px solid var(--c-border);border-radius:.2rem}#filter_by_alerts button:hover{background:var(--c-hover);color:var(--c-accent)}#streamHeader_alerts .title-text{color:var(--c-title);font-weight:700;text-shadow:none;padding-left:12px}#streamHeader_alerts li{padding:0}#streamHeader_alerts a[id*=filter_type_all]{background:var(--c-label);border:1px solid var(--c-border)}#streamHeader_alerts h5{color:var(--c-title);font-weight:700}#streamHeader_alerts a{color:var(--c-text);line-height:1.6;text-decoration:none;border-radius:0;border:none;border-left:4px solid transparent}#streamHeader_alerts a.active{box-shadow:none;border-left:4px solid var(--c-accent)}#streamHeader_alerts a:hover{color:var(--red-5);background:var(--c-hover)}#stream_alerts #stream_currentFilterText_alerts,#stream_alerts .left_stream_wrapper{box-shadow:none;background:var(--c-card);border:none}#stream_currentFilterText_alerts{color:var(--c-text);font-weight:700;text-shadow:none}#left_stream_alerts>div,#left_stream_alerts>div *{color:var(--c-text);font-style:normal;font-family:sans-serif!important;border-radius:5px;border:none}#left_stream_alerts>div.stream_new_entry{background:inherit}#left_stream_alerts>div.stream_new_entry .stream_context:before{content:"New";color:var(--c-accent);font-size:12px;font-weight:700;padding:0 5px;background:var(--c-label);border-radius:5px;margin-right:5px}#left_stream_alerts>div:nth-child(2n){background:var(--gray-1)}#left_stream_alerts>div:hover{background:var(--c-card-hover)!important;transition:all ease-in .2s}#left_stream_alerts>div span.stream_area_name{color:var(--c-secondary)}#left_stream_alerts>div span.inlineContextMenu>a{color:var(--cyan-5);border:none;border-radius:3px;font-size:12px}#left_stream_alerts>div span.inlineContextMenu>a:hover{background:var(--cyan-2);color:var(--cyan-7)}#left_stream_alerts>div div.stream_details *{font-size:14px;line-height:1em;max-width:100%}span.open_stream_settings{background:var(--i-setting)!important;background-repeat:no-repeat;background-position:center center}.streamError{display:none}';
@@ -8774,9 +8774,9 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       console.warn("[PKU Art] 清理 HLS 临时文件失败", error);
     }
   }
-  async function createHlsOutput(fileName, usePicker = true) {
+  async function createHlsOutput(fileName) {
     var _a, _b;
-    if (usePicker && window.top === window.self && typeof window.showSaveFilePicker === "function") {
+    if (window.top === window.self && typeof window.showSaveFilePicker === "function") {
       const fileHandle2 = await window.showSaveFilePicker({
         suggestedName: fileName,
         types: [
@@ -8839,8 +8839,8 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       }
     };
   }
-  async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress, output: providedOutput }) {
-    const output = providedOutput ?? await createHlsOutput(fileName);
+  async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress }) {
+    const output = await createHlsOutput(fileName);
     const mp4 = createMp4Writer(output);
     let outputClosed = false;
     const requestController = new AbortController();
@@ -8971,223 +8971,6 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
       mp4.dispose();
       signal.removeEventListener("abort", forwardAbort);
     }
-  }
-  const courseOrigin = "https://course.pku.edu.cn";
-  const playerOrigin = "https://onlineroomse.pku.edu.cn";
-  const requestInfo = "pku-art:recording-info";
-  function serveDirectoryDownload(getRecording) {
-    if (window.parent === window) return;
-    window.addEventListener("message", (event) => {
-      if (event.origin !== courseOrigin || event.source !== window.parent || event.data !== requestInfo) return;
-      const recording = getRecording();
-      const port = event.ports[0];
-      if (!port) return;
-      if (!recording) {
-        port.close();
-        return;
-      }
-      const { fileName, isHls, downloadUrl } = recording;
-      port.postMessage({ fileName, isHls, downloadUrl });
-      port.onmessage = async ({ data: stream }) => {
-        const writer = stream.getWriter();
-        try {
-          await downloadHlsVideo({
-            playlistUrl: downloadUrl,
-            fileName,
-            signal: new AbortController().signal,
-            onProgress: (progress) => port.postMessage({ progress }),
-            output: writer
-          });
-          port.postMessage({ done: true });
-        } catch (error) {
-          port.postMessage({ error: error.message });
-        } finally {
-          port.close();
-        }
-      };
-    });
-  }
-  async function downloadRecording(link, status) {
-    const response = await fetch(link.href, { signal: AbortSignal.timeout(3e4) });
-    if (!response.ok) throw new Error("无法打开观看页面");
-    const wrapper = new DOMParser().parseFromString(await response.text(), "text/html");
-    let player;
-    for (const frame2 of wrapper.querySelectorAll("iframe[src]")) {
-      const url = new URL(frame2.getAttribute("src"), response.url);
-      if (url.origin === playerOrigin || url.origin === "https://yjapise.pku.edu.cn") {
-        player = url;
-        break;
-      }
-    }
-    if (!player) throw new Error("找不到播放器，请刷新目录并确认可以观看");
-    const frame = document.createElement("iframe");
-    frame.hidden = true;
-    frame.src = player.href;
-    let port;
-    let output;
-    let timer;
-    let poll;
-    try {
-      const recording = await new Promise((resolve, reject) => {
-        timer = setTimeout(() => reject(new Error("读取录播信息超时，请刷新目录后重试")), 45e3);
-        poll = setInterval(() => {
-          port == null ? void 0 : port.close();
-          const channel = new MessageChannel();
-          port = channel.port1;
-          port.onmessage = ({ data }) => {
-            clearInterval(poll);
-            clearTimeout(timer);
-            resolve(data);
-          };
-          frame.contentWindow.postMessage(requestInfo, playerOrigin, [channel.port2]);
-        }, 750);
-        document.body.append(frame);
-      });
-      const { fileName, downloadUrl, isHls } = recording;
-      if (!isHls) {
-        await new Promise((resolve, reject) => _GM_download({
-          url: downloadUrl,
-          name: fileName,
-          saveAs: false,
-          onload: resolve,
-          onerror: (event) => reject(new Error(event.error || "浏览器下载失败")),
-          ontimeout: () => reject(new Error("下载超时"))
-        }));
-        status.textContent = "下载完成";
-        return;
-      }
-      output = await createHlsOutput(fileName, false);
-      const { writable, readable } = new TransformStream();
-      const sink = new WritableStream({
-        write: (chunk) => output.write(chunk),
-        close: () => output.close()
-      });
-      const controller = new AbortController();
-      const transfer = new Promise((resolve, reject) => {
-        const resetTimeout = () => {
-          clearTimeout(timer);
-          timer = setTimeout(() => reject(new Error("播放器长时间无响应")), 3e5);
-        };
-        resetTimeout();
-        port.onmessage = ({ data }) => {
-          resetTimeout();
-          if (data.error) reject(new Error(data.error));
-          else if (data.done) resolve();
-          else if (data.progress) {
-            const { stage, completedSegments, totalSegments } = data.progress;
-            status.textContent = totalSegments ? `${stage} ${completedSegments}/${totalSegments}` : stage;
-          }
-        };
-        port.postMessage(writable, [writable]);
-      });
-      const saving = readable.pipeTo(sink, { signal: controller.signal });
-      try {
-        await Promise.all([transfer, saving]);
-      } finally {
-        controller.abort();
-        await saving.catch(() => {
-        });
-      }
-      status.textContent = "已交给浏览器保存";
-    } catch (error) {
-      await (output == null ? void 0 : output.abort().catch(() => {
-      }));
-      throw error;
-    } finally {
-      clearInterval(poll);
-      clearTimeout(timer);
-      port == null ? void 0 : port.close();
-      frame.remove();
-    }
-  }
-  function initializeRecordingDirectory() {
-    if (location.origin !== courseOrigin || !location.pathname.endsWith("/videoList.action")) return;
-    const mount = () => {
-      var _a, _b;
-      const table = document.querySelector("#listContainer_datatable");
-      if (!table) return;
-      const entries = [];
-      let busy = false;
-      const all = document.createElement("input");
-      all.type = "checkbox";
-      all.className = "pku-recording-check";
-      all.title = "全选本页";
-      all.setAttribute("aria-label", all.title);
-      const batch = document.createElement("button");
-      batch.type = "button";
-      batch.className = "pku-art-batch-download-btn pku-art-download-all-btn";
-      batch.innerHTML = downloadIcon;
-      batch.firstElementChild.setAttribute("aria-hidden", "true");
-      const caption = document.createElement("span");
-      batch.append(caption);
-      const refresh = () => {
-        const count = entries.filter((entry) => entry.check.checked).length;
-        all.checked = count === entries.length;
-        all.indeterminate = count > 0 && count < entries.length;
-        all.disabled = busy;
-        batch.disabled = busy || count === 0;
-        caption.textContent = count ? `下载选中（${count}）` : "下载选中";
-        for (const { check, button } of entries) check.disabled = button.disabled = busy;
-      };
-      const run = async (items) => {
-        if (busy) return;
-        busy = true;
-        refresh();
-        try {
-          for (const entry of items) entry.status.textContent = "等待下载";
-          for (const { link, status, check } of items) {
-            delete status.dataset.state;
-            status.textContent = "正在读取录播…";
-            try {
-              await downloadRecording(link, status);
-              check.checked = false;
-            } catch (error) {
-              status.dataset.state = "error";
-              status.textContent = `下载失败：${error.message}`;
-            }
-            refresh();
-          }
-        } finally {
-          busy = false;
-          refresh();
-        }
-      };
-      for (const row of table.querySelectorAll("#listContainer_databody tr")) {
-        const link = row.querySelector('a[href*="playVideo.action"]');
-        if (!link || link.origin !== courseOrigin) continue;
-        const check = document.createElement("input");
-        check.type = "checkbox";
-        check.className = "pku-recording-check";
-        check.setAttribute("aria-label", "选择 " + row.cells[0].innerText.trim());
-        row.cells[0].prepend(check);
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "pku-recording-download";
-        button.textContent = "下载";
-        const status = document.createElement("span");
-        status.className = "pku-recording-status";
-        link.after(button, status);
-        const entry = { link, check, button, status };
-        entries.push(entry);
-        button.onclick = () => run([entry]);
-        check.onchange = refresh;
-      }
-      if (!entries.length) return;
-      all.onchange = () => {
-        for (const entry of entries) entry.check.checked = all.checked;
-        refresh();
-      };
-      batch.onclick = () => run(entries.filter((entry) => entry.check.checked));
-      const firstHeader = (_b = (_a = table.tHead) == null ? void 0 : _a.rows[0]) == null ? void 0 : _b.cells[0];
-      if (firstHeader) firstHeader.prepend(all);
-      else table.before(all);
-      const title = document.querySelector("#pageTitleDiv");
-      if (title) title.append(batch);
-      else table.before(batch);
-      refresh();
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
-    else mount();
   }
   function initializeLogoNavigation() {
     if (!/^https:\/\/course\.pku\.edu\.cn\/|^https:\/\/elective\.pku\.edu\.cn\//.test(window.location.href)) {
@@ -9388,7 +9171,6 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
     let lecturerName = "";
     let fileName = "";
     let isHls = false;
-    serveDirectoryDownload(() => downloadUrl && fileName ? { downloadUrl, fileName, isHls } : null);
     const JWT_STORAGE_KEY = "PKU_ART_DIRECT_DOWNLOAD_JWT";
     const RELOAD_ATTEMPTS_KEY = "PKU_ART_DIRECT_DOWNLOAD_RELOAD_ATTEMPTS";
     const MAX_RELOAD_ATTEMPTS = 3;
@@ -10570,7 +10352,6 @@ ${downloadUrl}`);
       startObserver();
     }
   }
-  initializeRecordingDirectory();
   applyStylesForCurrentPage();
   initializeThemeManager();
   initializeThemeToggleButton();
