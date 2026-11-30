@@ -1,3 +1,5 @@
+@import './courseBatchButton.css';
+
 /*
  * Author: Arthals
  * Email: zhuozhiyongde@126.com
@@ -33,14 +35,14 @@
 }
 
 /*顶部标题栏样式*/
-#listContainer_datatable .inventoryListHead * {
+#listContainer_datatable .inventoryListHead th {
     color: var(--c-title);
     font-weight: bold;
     padding-left: 12px;
 }
 
 /*标题栏底部边框*/
-#listContainer_datatable > .inventoryListHead * {
+#listContainer_datatable > .inventoryListHead th {
     border-bottom: 1px solid var(--c-border) !important;
 }
 
@@ -96,13 +98,26 @@
     color: var(--c-text);
 }
 
-#listContainer_databody > tr .table-data-cell-value > a {
+#listContainer_databody .pku-recording-download {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    margin: 0;
+}
+
+#listContainer_databody > tr .table-data-cell-value > a,
+#listContainer_databody .pku-recording-download {
     color: var(--cyan-7);
     border-radius: 3px;
     padding: 0 1em;
 }
 
-#listContainer_databody > tr .table-data-cell-value > a:hover {
+#listContainer_databody > tr .table-data-cell-value > a:hover,
+#listContainer_databody .pku-recording-download:not(:disabled):hover {
     text-decoration: none;
     background: var(--cyan-2);
 }
@@ -169,4 +184,74 @@
     padding-right: 0;
 }
 
-/*#listContainer_navpaging_bot #listContainer_currentpage_bot*/
+#listContainer_datatable .pku-recording-check {
+    appearance: none;
+    display: inline-block;
+    position: relative;
+    vertical-align: -2px;
+    box-sizing: border-box;
+    width: 15px;
+    height: 15px;
+    margin: 0 10px 0 0;
+    padding: 0;
+    border: 1px solid var(--c-border);
+    border-radius: 3px;
+    background: var(--c-card);
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#listContainer_datatable .pku-recording-check:is(:checked, :indeterminate) {
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+}
+
+#listContainer_datatable .pku-recording-check:is(:checked, :indeterminate)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+
+#listContainer_datatable .pku-recording-check:checked::after {
+    width: 7px;
+    height: 4px;
+    border: solid var(--c-card);
+    border-width: 0 0 2px 2px;
+    transform: translate(-50%, calc(-50% - 1px)) rotate(-45deg);
+}
+
+#listContainer_datatable .pku-recording-check:indeterminate::after {
+    width: 7px;
+    height: 2px;
+    border: 0;
+    transform: translate(-50%, -50%);
+    background: var(--c-card);
+}
+
+#listContainer_databody tr:has(.pku-recording-check:checked) {
+    background: var(--c-primary-light);
+}
+
+#listContainer_databody .pku-recording-download:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+#listContainer_databody .pku-recording-status:not(:empty) {
+    display: block;
+    padding: 2px 1em 0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#listContainer_databody .pku-recording-status[data-state='error'] {
+    color: var(--red-6);
+}
+
+#listContainer_datatable :is(.pku-recording-check, .pku-recording-download):focus-visible,
+.pku-art-batch-download-btn:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+}

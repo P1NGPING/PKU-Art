@@ -12,7 +12,7 @@ const date = new Date().toLocaleDateString('zh-CN', {
 
 // Public checkouts can build without the maintainer's private .env / CDN uploader.
 dotenv.config();
-const version = process.env.VERSION || '2.6.27.1';
+const version = process.env.VERSION || '2.6.28';
 
 // https://vitejs.dev/config/
 export default defineConfig({

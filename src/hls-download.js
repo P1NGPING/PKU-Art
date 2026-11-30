@@ -207,8 +207,8 @@ async function cleanStaleHlsFiles(root) {
     }
 }
 
-async function createHlsOutput(fileName) {
-    if (window.top === window.self && typeof window.showSaveFilePicker === 'function') {
+export async function createHlsOutput(fileName, usePicker = true) {
+    if (usePicker && window.top === window.self && typeof window.showSaveFilePicker === 'function') {
         const fileHandle = await window.showSaveFilePicker({
             suggestedName: fileName,
             types: [
@@ -275,8 +275,8 @@ async function createHlsOutput(fileName) {
     };
 }
 
-export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress }) {
-    const output = await createHlsOutput(fileName);
+export async function downloadHlsVideo({ playlistUrl, fileName, signal, onProgress, output: providedOutput }) {
+    const output = providedOutput ?? await createHlsOutput(fileName);
     const mp4 = createMp4Writer(output);
     let outputClosed = false;
     const requestController = new AbortController();

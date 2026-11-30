@@ -19,6 +19,9 @@ import {
     refactorElectiveSupplementPage,
 } from './utils.js';
 
+import { initializeRecordingDirectory } from './recording-directory.js';
+
+initializeRecordingDirectory();
 applyStylesForCurrentPage();
 initializeThemeManager();
 initializeThemeToggleButton();
