@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createMp4Writer } from '../src/mp4-writer.js';
-import { downloadHlsVideo } from '../src/hls-download.js';
+import { cleanLegacyRecordings, createHlsOutput, downloadHlsVideo } from '../src/hls-download.js';
 
 const hasFfmpeg = ['ffmpeg', 'ffprobe'].every((command) => spawnSync(command, ['-version']).status === 0);
 const directory = mkdtempSync(path.join(tmpdir(), 'pku-art-mp4-test-'));
@@ -202,22 +202,65 @@ test('write failures abort the output instead of keeping an incomplete MP4', { s
     assert.equal(output.closed, false);
 });
 
-test('iframe/OPFS fallback downloads MP4 and removes its temporary file', { skip: !hasFfmpeg }, async (t) => {
-    const output = memoryOutput();
-    installPicker(t, output);
-    // An embedded player cannot show the top-level save picker.
+test('embedded downloads release the URL after handing off a complete MP4', { skip: !hasFfmpeg }, async (t) => {
+    installPicker(t, memoryOutput());
     globalThis.window.top = {};
     mockPlaylist(t);
+    let video;
+    let clicked = false;
+    const link = {
+        style: {},
+        click() {
+            assert.equal(this.download, '课程.mp4');
+            assert.equal(this.href, 'blob:recording');
+            clicked = true;
+        },
+        remove() {},
+    };
+    const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', {
+        configurable: true,
+        value: { body: { appendChild() {} }, createElement: () => link },
+    });
+    t.after(() => {
+        if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
+        else delete globalThis.document;
+    });
+    t.mock.method(URL, 'createObjectURL', blob => {
+        video = blob;
+        return 'blob:recording';
+    });
+    const revoke = t.mock.method(URL, 'revokeObjectURL', () => {});
+    const result = await downloadHlsVideo({
+        playlistUrl: 'https://example.test/playlist.m3u8', fileName: '课程.mp4',
+        signal: new AbortController().signal, onProgress() {},
+    });
+    assert.equal(result.outputType, 'browser-download');
+    assert.ok(clicked);
+    assert.equal(video.type, 'video/mp4');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.deepEqual(revoke.mock.calls.map(call => call.arguments), [['blob:recording']]);
+    verifyMp4(Buffer.from(await video.arrayBuffer()), 'embedded.mp4');
+});
+
+test('cancelling a directory download discards the stream without creating a URL', async (t) => {
+    const create = t.mock.method(URL, 'createObjectURL', () => {});
+    const output = await createHlsOutput('cancelled.mp4', false);
+    await output.write(new Uint8Array(1024));
+    await output.abort();
+    assert.equal(create.mock.callCount(), 0);
+});
+
+test('legacy cleanup only removes stale PKU Art temporary recordings', async (t) => {
     const removed = [];
-    const names = [];
+    const oldName = 'pku-art-hls-1790000000000-12345678-1111-2222-3333-123456789abc.mp4';
+    const oldFile = { kind: 'file', async getFile() { return { lastModified: 0 }; } };
     const root = {
-        async *entries() {},
-        async getFileHandle(name) {
-            names.push(name);
-            return {
-                async createWritable() { return output; },
-                async getFile() { return new Blob(output.chunks, { type: 'video/mp4' }); },
-            };
+        async *entries() {
+            yield [oldName, oldFile];
+            yield ['pku-art-hls-1790000000001-0.12345.mp4', { kind: 'file', async getFile() { return { lastModified: Date.now() }; } }];
+            yield ['pku-art-hls-lecture.mp4', oldFile];
+            yield ['lecture.mp4', oldFile];
         },
         async removeEntry(name) { removed.push(name); },
     };
@@ -227,33 +270,8 @@ test('iframe/OPFS fallback downloads MP4 and removes its temporary file', { skip
         if (storageDescriptor) Object.defineProperty(navigator, 'storage', storageDescriptor);
         else delete navigator.storage;
     });
-    const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-    const link = { style: {}, click() { this.clicked = true; }, remove() {} };
-    Object.defineProperty(globalThis, 'document', {
-        configurable: true,
-        value: { body: { appendChild() {} }, createElement: () => link },
-    });
-    t.after(() => {
-        if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
-        else delete globalThis.document;
-    });
-    let cleanup;
-    const originalSetTimeout = globalThis.setTimeout;
-    t.mock.method(globalThis, 'setTimeout', (callback, delay, ...args) => {
-        if (delay === 5 * 60 * 1000) { cleanup = callback; return 0; }
-        return originalSetTimeout(callback, delay, ...args);
-    });
-    const result = await downloadHlsVideo({
-        playlistUrl: 'https://example.test/playlist.m3u8', fileName: '课程.mp4',
-        signal: new AbortController().signal, onProgress() {},
-    });
-    assert.equal(result.outputType, 'browser-download');
-    assert.ok(names[0].endsWith('.mp4'));
-    assert.equal(link.download, '课程.mp4');
-    assert.equal(link.clicked, true);
-    await cleanup();
-    assert.deepEqual(removed, names);
-    verifyMp4(Buffer.concat(output.chunks), 'opfs.mp4');
+    await cleanLegacyRecordings();
+    assert.deepEqual(removed, [oldName]);
 });
 
 test('timestamp discontinuities preserve a continuous MP4 timeline', { skip: !hasFfmpeg }, async () => {

@@ -1,5 +1,5 @@
 import { downloadIcon } from './icon.js';
-import { createHlsOutput, downloadHlsVideo } from './hls-download.js';
+import { createHlsOutput, downloadHlsVideo, cleanLegacyRecordings } from './hls-download.js';
 import { DownloadControl } from './download-control.js';
 
 const courseOrigin = 'https://course.pku.edu.cn';
@@ -256,6 +256,7 @@ function meter(label) {
 
 export function initializeRecordingDirectory() {
     if (location.origin !== courseOrigin || !location.pathname.endsWith('/videoList.action')) return;
+    void cleanLegacyRecordings();
     const mount = () => {
         const table = document.querySelector('#listContainer_datatable');
         if (!table) return;

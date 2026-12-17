@@ -1,6 +1,6 @@
 import { createMp4Writer } from './mp4-writer.js';
 
-const HLS_TEMP_FILE_PREFIX = 'pku-art-hls-';
+const legacyRecordingFile = /^pku-art-hls-\d+-(?:[0-9a-f-]{36}|0\.\d+)\.mp4$/;
 
 function parseHlsAttributes(line) {
     const attributes = {};
@@ -193,18 +193,23 @@ async function resolveHlsMediaPlaylist(playlistUrl, signal, depth = 0) {
     return { playlistUrl, segments };
 }
 
-async function cleanStaleHlsFiles(root) {
+// 旧版在 OPFS 中暂存录播，提前关闭页面会中断清理。避开仍在保存的旧版任务。
+export async function cleanLegacyRecordings() {
+    if (!navigator.storage?.getDirectory) return;
     try {
-        const staleBefore = Date.now() - 24 * 60 * 60 * 1000;
+        const root = await navigator.storage.getDirectory();
+        const staleBefore = Date.now() - 5 * 60 * 1000;
         for await (const [name, handle] of root.entries()) {
-            if (!name.startsWith(HLS_TEMP_FILE_PREFIX) || handle.kind !== 'file') continue;
-            const file = await handle.getFile();
-            if (file.lastModified < staleBefore) {
-                await root.removeEntry(name);
+            if (handle.kind !== 'file' || !legacyRecordingFile.test(name)) continue;
+            try {
+                const file = await handle.getFile();
+                if (file.lastModified < staleBefore) await root.removeEntry(name);
+            } catch (error) {
+                if (error.name !== 'NotFoundError') console.warn('[PKU Art] 清理旧录播失败', error);
             }
         }
     } catch (error) {
-        console.warn('[PKU Art] 清理 HLS 临时文件失败', error);
+        console.warn('[PKU Art] 无法访问旧录播存储', error);
     }
 }
 
@@ -228,50 +233,32 @@ export async function createHlsOutput(fileName, usePicker = true) {
         };
     }
 
-    if (!navigator.storage?.getDirectory) {
-        throw new Error('当前浏览器不支持大文件流式写入，请使用最新版 Chrome/Edge/Safari');
-    }
-
-    const root = await navigator.storage.getDirectory();
-    void cleanStaleHlsFiles(root);
-    const tempName = `${HLS_TEMP_FILE_PREFIX}${Date.now()}-${crypto.randomUUID?.() || Math.random()}.mp4`;
-    const fileHandle = await root.getFileHandle(tempName, { create: true });
-    const writable = await fileHandle.createWritable();
-    let isClosed = false;
+    // 由浏览器流式接收数据并管理 Blob 的生命周期，关页时也不会留下 OPFS 文件。
+    const { readable, writable } = new TransformStream();
+    const writer = writable.getWriter();
+    const video = new Response(readable, { headers: { 'Content-Type': 'video/mp4' } }).blob();
+    // 取消或写入失败时不会调用 close()，此时也要处理读取端的拒绝。
+    video.catch(() => {});
 
     return {
         type: 'browser-download',
-        async write(chunk) {
-            await writable.write(chunk);
-        },
+        write: (chunk) => writer.write(chunk),
+        abort: () => writer.abort(),
         async close() {
-            await writable.close();
-            isClosed = true;
-            const file = await fileHandle.getFile();
-            const objectUrl = URL.createObjectURL(file);
+            await writer.close();
             const link = document.createElement('a');
-            link.href = objectUrl;
-            link.download = fileName;
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            // 等浏览器下载管理器打开文件后再清理 OPFS 中的临时副本。
-            setTimeout(async () => {
-                URL.revokeObjectURL(objectUrl);
-                try {
-                    await root.removeEntry(tempName);
-                } catch (error) {
-                    console.warn('[PKU Art] 清理 HLS 临时文件失败', error);
-                }
-            }, 5 * 60 * 1000);
-        },
-        async abort() {
-            if (!isClosed) {
-                await writable.abort().catch(() => {});
+            const objectUrl = URL.createObjectURL(await video);
+            try {
+                link.href = objectUrl;
+                link.download = fileName;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+            } finally {
+                link.remove();
+                // 让浏览器先接管下载，下一轮事件循环即释放页面持有的引用。
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
             }
-            await root.removeEntry(tempName).catch(() => {});
         },
     };
 }

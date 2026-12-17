@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PKU-Art
 // @namespace    arthals/pku-art
-// @version      2.6.28
+// @version      2.6.29
 // @author       Arthals
 // @description  给你一个足够好看的北大网站。
 // @license      GPL-3.0 license
@@ -20,7 +20,7 @@
 // @inject-into  page
 // @run-at       document-start
 // @author-blog  https://arthals.ink
-// @date         2026/11/30
+// @date         2026/12/17
 // ==/UserScript==
 
 (function () {
@@ -8596,7 +8596,7 @@ case _FlvTag.VIDEO_TAG:
       }
     };
   }
-  const HLS_TEMP_FILE_PREFIX = "pku-art-hls-";
+  const legacyRecordingFile = /^pku-art-hls-\d+-(?:[0-9a-f-]{36}|0\.\d+)\.mp4$/;
   function parseHlsAttributes(line) {
     const attributes = {};
     const content = line.slice(line.indexOf(":") + 1);
@@ -8767,24 +8767,28 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
     }
     return { playlistUrl, segments };
   }
-  async function cleanStaleHlsFiles(root) {
+  async function cleanLegacyRecordings() {
+    var _a;
+    if (!((_a = navigator.storage) == null ? void 0 : _a.getDirectory)) return;
     try {
-      const staleBefore = Date.now() - 24 * 60 * 60 * 1e3;
+      const root = await navigator.storage.getDirectory();
+      const staleBefore = Date.now() - 5 * 60 * 1e3;
       for await (const [name, handle] of root.entries()) {
-        if (!name.startsWith(HLS_TEMP_FILE_PREFIX) || handle.kind !== "file") continue;
-        const file = await handle.getFile();
-        if (file.lastModified < staleBefore) {
-          await root.removeEntry(name);
+        if (handle.kind !== "file" || !legacyRecordingFile.test(name)) continue;
+        try {
+          const file = await handle.getFile();
+          if (file.lastModified < staleBefore) await root.removeEntry(name);
+        } catch (error) {
+          if (error.name !== "NotFoundError") console.warn("[PKU Art] 清理旧录播失败", error);
         }
       }
     } catch (error) {
-      console.warn("[PKU Art] 清理 HLS 临时文件失败", error);
+      console.warn("[PKU Art] 无法访问旧录播存储", error);
     }
   }
   async function createHlsOutput(fileName, usePicker = true) {
-    var _a, _b;
     if (usePicker && window.top === window.self && typeof window.showSaveFilePicker === "function") {
-      const fileHandle2 = await window.showSaveFilePicker({
+      const fileHandle = await window.showSaveFilePicker({
         suggestedName: fileName,
         types: [
           {
@@ -8793,7 +8797,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
           }
         ]
       });
-      const writable2 = await fileHandle2.createWritable();
+      const writable2 = await fileHandle.createWritable();
       return {
         type: "file-picker",
         write: (chunk) => writable2.write(chunk),
@@ -8801,48 +8805,29 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
         abort: () => writable2.abort()
       };
     }
-    if (!((_a = navigator.storage) == null ? void 0 : _a.getDirectory)) {
-      throw new Error("当前浏览器不支持大文件流式写入，请使用最新版 Chrome/Edge/Safari");
-    }
-    const root = await navigator.storage.getDirectory();
-    void cleanStaleHlsFiles(root);
-    const tempName = `${HLS_TEMP_FILE_PREFIX}${Date.now()}-${((_b = crypto.randomUUID) == null ? void 0 : _b.call(crypto)) || Math.random()}.mp4`;
-    const fileHandle = await root.getFileHandle(tempName, { create: true });
-    const writable = await fileHandle.createWritable();
-    let isClosed = false;
+    const { readable, writable } = new TransformStream();
+    const writer = writable.getWriter();
+    const video = new Response(readable, { headers: { "Content-Type": "video/mp4" } }).blob();
+    video.catch(() => {
+    });
     return {
       type: "browser-download",
-      async write(chunk) {
-        await writable.write(chunk);
-      },
+      write: (chunk) => writer.write(chunk),
+      abort: () => writer.abort(),
       async close() {
-        await writable.close();
-        isClosed = true;
-        const file = await fileHandle.getFile();
-        const objectUrl = URL.createObjectURL(file);
+        await writer.close();
         const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = fileName;
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(async () => {
-          URL.revokeObjectURL(objectUrl);
-          try {
-            await root.removeEntry(tempName);
-          } catch (error) {
-            console.warn("[PKU Art] 清理 HLS 临时文件失败", error);
-          }
-        }, 5 * 60 * 1e3);
-      },
-      async abort() {
-        if (!isClosed) {
-          await writable.abort().catch(() => {
-          });
+        const objectUrl = URL.createObjectURL(await video);
+        try {
+          link.href = objectUrl;
+          link.download = fileName;
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+        } finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
         }
-        await root.removeEntry(tempName).catch(() => {
-        });
       }
     };
   }
@@ -9260,6 +9245,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
   }
   function initializeRecordingDirectory() {
     if (location.origin !== courseOrigin || !location.pathname.endsWith("/videoList.action")) return;
+    void cleanLegacyRecordings();
     const mount = () => {
       var _a, _b;
       const table = document.querySelector("#listContainer_datatable");
@@ -9628,6 +9614,7 @@ ${(lastError == null ? void 0 : lastError.message) || lastError}`);
   async function initializeDirectDownload() {
     const url = window.location.href;
     if (!/^https:\/\/onlineroomse\.pku\.edu\.cn\/player\?course_id\S*$/.test(url)) return;
+    void cleanLegacyRecordings();
     console.log("[PKU Art] Injected directDownload() at " + ( new Date()).toLocaleString());
     let downloadUrl = "";
     let downloadJson = "";

@@ -1,5 +1,5 @@
 import { serveDirectoryDownload } from './recording-directory.js';
-import { downloadHlsVideo } from './hls-download.js';
+import { downloadHlsVideo, cleanLegacyRecordings } from './hls-download.js';
 import { downloadIcon, linkIcon, refreshIcon, closeIcon, validIcon, invalidIcon } from './icon.js';
 
 /**
@@ -260,6 +260,7 @@ async function initializeDirectDownload() {
     // 检查当前URL是否匹配特定格式
     if (!/^https:\/\/onlineroomse\.pku\.edu\.cn\/player\?course_id\S*$/.test(url)) return;
 
+    void cleanLegacyRecordings();
     console.log('[PKU Art] Injected directDownload() at ' + new Date().toLocaleString());
 
     // 下载链接、课程名、录播时间
